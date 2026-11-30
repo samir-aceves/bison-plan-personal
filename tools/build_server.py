@@ -97,7 +97,7 @@ AUTH_HTML = r"""
   }
   function mostrar(msg){ $("#auth").hidden=false; $("#authErr").textContent=msg||""; setTimeout(()=>$("#authPw").focus(),0); }
   async function entrar(a){
-    if(a.role==="edit") await subirPendientes(a).catch(()=>{});
+    if(a.role==="edit"||a.role==="owner") await subirPendientes(a).catch(()=>{});
     const r=await fetch("/api/state",{headers:{authorization:"Bearer "+a.token}});
     if(r.status===401){ localStorage.removeItem("pp-auth"); limpiar(); return mostrar("Tu sesión terminó. Vuelve a escribir la contraseña."); }
     if(!r.ok) throw new Error("estado "+r.status);

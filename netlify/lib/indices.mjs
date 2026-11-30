@@ -6,6 +6,7 @@
 const reDia = (pre) => new RegExp("^" + pre.replace(/\./g, "\\.") + "(\\d{4}-\\d{2}-\\d{2})$");
 const objNoVacio = (s) => { try { const o = JSON.parse(s); return !!o && typeof o === "object" && Object.keys(o).length > 0; } catch { return false; } };
 const planConGente = (s) => { try { const o = JSON.parse(s); return !!o && typeof o === "object" && !!o.assign && Object.keys(o.assign).length > 0; } catch { return false; } };
+// Solo cuentan pp.plan./pp.asis./pp.reloj.AAAA-MM-DD (anclado al inicio): pp.own.* nunca entra en los índices.
 export function recalcIdx(data) {
   const rp = reDia("pp.plan."), ra = reDia("pp.asis."), rr = reDia("pp.reloj.");
   const dates = [], asis = [], reloj = [];
