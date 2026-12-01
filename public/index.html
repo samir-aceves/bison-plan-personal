@@ -484,6 +484,102 @@ header.top .rolTag{font-size:12px;color:#c9d4e3;letter-spacing:.02em;white-space
   .vz .selc{display:none}
   .vz .selt{fill:var(--muted);font-weight:400}
 }
+/* ---------- bitácora de incidentes ---------- */
+body.v-bitacora .planonly,body.v-bitacora .asisonly,body.v-bitacora .dayonly,body.v-bitacora aside{display:none!important}
+body.v-bitacora .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px}
+.bt{font-size:16px;line-height:1.5}
+.bt-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
+.bt-nav{display:flex;align-items:center;gap:8px}
+.bt-nav .bn-nav{min-width:44px;min-height:44px;font-size:20px;padding:0}
+.bt-per button{min-height:44px;padding:0 16px;font-size:14px}
+.bt-lbl{font-family:var(--cond);font-size:22px;font-weight:600;line-height:1.2;align-self:center}
+.bt-f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);min-width:0}
+.bt-f input[type=text],.bt-f input[type=number],.bt-f input[type=search],.bt-f input[type=date],.bt-f input[type=time],.bt-f select,.bt-f textarea,.bt-nav input[type=date]{min-height:44px;padding:6px 12px;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);max-width:100%;width:100%}
+.bt-nav input[type=date]{width:auto}
+.bt-f textarea{resize:vertical;min-height:88px}
+.bt-f [aria-invalid="true"]{border-color:var(--err)}
+.bt-f .bn-err{display:block}
+.bt-q{flex:1 1 220px;max-width:360px}
+.bt-chk{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink);cursor:pointer;font-size:16px}
+.bt-chk input{width:20px;height:20px;flex:0 0 auto}
+.bt-dyn{display:flex;flex-direction:column;gap:16px}
+.bt-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bt-ab{border:1px solid var(--err);border-left-width:6px;border-radius:var(--radius);background:color-mix(in srgb,var(--err) 8%,var(--panel));padding:16px 20px}
+.bt-ab h3{margin:0 0 8px;font-size:18px;font-weight:600;color:var(--err)}
+.bt-ab ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.bt-ab li{display:flex;flex-direction:column;gap:2px;font-size:16px;overflow-wrap:anywhere}
+.bt-ab li span{font-size:14px}
+.bt-list{display:flex;flex-direction:column}
+.bt-row{display:grid;grid-template-columns:150px minmax(0,1fr) 150px auto;gap:8px 16px;padding:14px 8px;border-bottom:1px solid var(--vgrid);align-items:start}
+.bt-row:last-child{border-bottom:0}
+.bt-row.abierto{background:color-mix(in srgb,var(--err) 6%,var(--panel))}
+.bt-row.anulado .bt-desc{text-decoration:line-through;color:var(--muted)}
+.bt-time b{display:block;font-variant-numeric:tabular-nums;font-size:15px}
+.bt-time span{display:block;font-size:14px;color:var(--muted)}
+.bt-time .bt-cont{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid var(--warn);color:var(--warn)}
+.bt-main{min-width:0;overflow-wrap:anywhere}
+.bt-tags{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.bt-cat{font-size:12px;font-weight:600;padding:2px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--soft)}
+.bt-est{font-size:12px;font-weight:600;padding:2px 10px;border-radius:10px;border:1px solid var(--rule)}
+.bt-est.ab{border-color:var(--err);color:var(--err)} .bt-est.ce{border-color:var(--ok);color:var(--ok)} .bt-est.an{color:var(--muted)}
+.bt-desc{margin:6px 0 4px;font-size:16px;line-height:1.45}
+.bt-mt{font-size:14px;color:var(--muted);margin:2px 0;line-height:1.45}
+.bt-num{font-size:14px;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+.bt-num b{font-size:16px}
+.bt-act{display:flex;flex-direction:column;gap:8px;min-width:130px}
+.bt-hist summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--per)}
+.bt-hist ul{margin:0 0 8px;padding-left:20px;font-size:14px;color:var(--muted)}
+.bt-anul{margin-top:8px;display:flex;flex-direction:column;gap:8px;max-width:520px}
+.bt-form{display:flex;flex-direction:column;gap:16px;border-color:var(--per)}
+.bt-form .ps{margin:0}
+.bt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.bt-dt{display:flex;gap:8px;flex-wrap:wrap}.bt-dt input{flex:1 1 130px}
+.bt-areas{border:0;padding:0;margin:0;min-width:0}
+.bt-areas legend{font-size:14px;font-weight:600;padding:0;margin-bottom:8px}
+.bt-gl{font-size:14px;font-weight:600;margin:12px 0 6px}
+.bt-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.bt-tg{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bt-rng{display:flex;gap:12px;flex-wrap:wrap}.bt-rng .bt-f{flex:1 1 150px}
+.bt-mini{display:flex;flex-wrap:wrap;gap:12px 32px;margin:0 0 16px}
+.bt-mini div{font-size:14px;color:var(--muted)}
+.bt-mini b{display:block;font-size:30px;font-weight:600;color:var(--ink);line-height:1.1}
+.bt-h4{font-size:14px;font-weight:600;margin:0 0 8px}
+.bt-abl{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:12px}
+.bt-abl li{overflow-wrap:anywhere}
+.bt-abl span{display:block;font-size:14px;color:var(--muted)}
+#repParos .btn{margin-top:12px}
+@media (max-width:1080px){.bt-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-row{grid-template-columns:130px minmax(0,1fr)}.bt-num{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:4px 16px}.bt-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+@media (max-width:760px){.bt-row{grid-template-columns:minmax(0,1fr)}.bt-num{grid-column:1}.bt-lbl{flex:1 1 100%;order:-1}.bt-q{flex:1 1 100%;max-width:none}.bt-f select{min-width:0}.bt-bar .bt-f{flex:1 1 140px}.bt-act .btn{flex:1 1 auto}}
+@media (max-width:420px){body.v-bitacora .layout{padding:16px}}
+/* impresión de la bitácora: solo #bitPrint */
+#bitPrint{display:none}
+#bitPrint .bt-ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px}
+#bitPrint .bt-brand{font-size:20px;letter-spacing:.12em;display:block}
+#bitPrint h1{font-family:var(--sans);font-size:18px;font-weight:700;margin:0}
+#bitPrint h2{font-family:var(--sans);font-size:14px;font-weight:700;margin:8px 0 4px}
+#bitPrint h2 small{font-weight:400;font-size:12px;margin-left:8px}
+#bitPrint p{margin:0 0 4px;font-size:12px}
+#bitPrint .bt-pf p{text-align:right}
+#bitPrint table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.3}
+#bitPrint th,#bitPrint td{border:1px solid #666;padding:2px 4px;vertical-align:top;overflow-wrap:anywhere;text-align:left}
+#bitPrint th{background:#e8e8e8;font-weight:700}
+#bitPrint thead{display:table-header-group}
+#bitPrint tr{break-inside:avoid;page-break-inside:avoid}
+#bitPrint .bt-vacia td{height:6.4mm}
+#bitPrint .leyenda{margin:8px 0 0;font-size:12px;line-height:1.5;break-inside:avoid}
+#bitPrint .bt-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}
+#bitPrint .bt-sum div{border:1px solid #666;padding:4px 8px;font-size:12px}
+#bitPrint .bt-sum b{display:block;font-size:20px}
+#bitPrint .bt-par{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#bitPrint .bt-par>div{min-width:0;break-inside:avoid}
+#bitPrint .vz path{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page bitL{size:letter landscape;margin:8mm}
+.bt-fmt,.bt-rep{page:bitL}
+@media print{
+  body.pr-bit{background:#fff!important;color:#000!important}
+  body.pr-bit>*:not(#bitPrint){display:none!important}
+  body.pr-bit #bitPrint{display:block!important;color:#000;background:#fff}
+}
 
 /* ---------- acceso (patrón formulario de acceso) ---------- */
 body.booting>header.top,body.booting>.toolbar,body.booting>.layout{display:none!important}
@@ -533,6 +629,7 @@ body.booting>header.top,body.booting>.toolbar,body.booting>.layout{display:none!
   <button data-v="asis" role="tab">Asistencia</button>
   <button data-v="plantilla" role="tab">Plantilla y vacantes</button>
   <button data-v="reporte" role="tab">Reporte DG</button>
+  <button data-v="bitacora" role="tab">Bitácora</button>
   <button data-v="comite" role="tab" id="tabComite">Comité de bono</button>
 </div>
 
@@ -766,10 +863,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.0";
-const APP_FECHA = "2026-11-30";
+const APP_VERSION = "3.1";
+const APP_FECHA = "2026-12-01";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.1","2026-12-01","Bitácora de incidentes: los coordinadores registran lo que para la producción (falta de material, gas o servicios, fallas de equipo o montacargas, calidad, ingeniería, programación, personal, seguridad) con hora de inicio y fin, áreas, personas paradas, área responsable y ticket. La app calcula las horas-hombre perdidas dentro del turno; los incidentes abiertos siguen apareciendo hasta que se cierran. Formato del día para descargar en Excel o imprimir, con fecha, áreas del coordinador e incidentes abiertos precargados. Reporte para la junta con Pareto por causa y área responsable. El Reporte DG muestra los paros del periodo."],
   ["3.0","2026-11-30","Comité de bono (solo el dueño): lista semanal de todo el personal por área con faltas injustificadas y retardos de la semana precargados (se pueden justificar), vetos con motivos de opción múltiple, Otra, quién lo propone y evidencia, decisión calculada (recibe o no recibe), aviso de bono trimestral perdido, apoyo extraordinario, lista impresa para la sesión, cierre de semana y descarga para RH en Excel o PDF solo con quienes no reciben. Acceso de dueño con contraseña propia: el servidor no entrega los datos del comité a captura ni a consulta, y el encabezado muestra con qué acceso entraste. Mover de área: campo Hasta para movimientos por un periodo, Deshacer al arrastrar, áreas vacías como destino y Enter confirma. Plantilla cuenta a los movidos en su área de RH (prestados). Búsqueda con contador. Encabezado en una fila y barra más compacta en celular. Tildes en nombres de área. Configuración: limpieza de checadas viejas del reloj y mejor accesibilidad. Reloj: usa el horario del plan para distinguir turno de día y nocturno. Importador: conserva la fecha de ingreso si RH la manda ilegible y quita posibles bajas al pasar a IPP."],
   ["2.9","2026-11-25","Correcciones de la auditoría completa. Plan del día: botones ‹ Hoy › para cambiar de día y regresar a hoy, con aviso de día pasado o futuro; abrir un día ya no cambia su horario; copiar un plan pide confirmar; Completar con tiempo extra no toca Permuta; quien aún no ingresa no se puede marcar ni entra al folio; un horario en uso no se puede quitar y editar sus horas no cambia folios pasados; folio sin número no se descarga; el total de personas del folio ya no repite áreas; la app ya no abre en el día de mañana después de las 6 de la tarde. Mover de área: Regresar funciona con cualquier fecha; los movimientos con fecha futura se ven en el diálogo y en Plantilla y se pueden cancelar; un movimiento nuevo reemplaza a los posteriores; la marca ↔ tiene color propio. Asistencia: Toda el área solo marca a programados; las faltas de bajas se siguen contando en días pasados; el Excel incluye todos los días con columna Captura; pegar nóminas ignora fechas y horas. Reloj: el orden de carga con RH ya no importa; días con pocas checadas no sugieren faltas; textos más claros. Archivo de RH más viejo que la base: aviso y confirmación. Reporte DG: una sola definición de ausentismo (sin vacaciones). Netlify: dos capturas a la vez ya no borran días; Salir borra los datos del navegador; mensajes de error y sesión más claros; consulta no puede editar el folio."],
   ["2.8","2026-11-25","Reloj checador. En Asistencia se carga el archivo del reloj (CSV). La app toma solo a la plantilla y reconoce el tercer turno de 19:00 a 07:00 (cuenta el día de entrada). Contraste con el reloj por día: quién no checó y no tiene marca (con botón para marcar falta; marcar a varios pide confirmar), quién tiene ausencia pero sí checó, retardos, salidas tempranas y días con una sola checada. Las fichas sin checada muestran la marca sin reloj. En Plan del día, el tiempo extra contra el reloj: quién está en el folio y no checó, horas por debajo del folio y quién checó sin estar en el plan. En Plantilla, quién no tiene ninguna checada en el periodo, con botón para marcar posible baja. La tolerancia de retardo se ajusta en Configuración (10 minutos por omisión). El reloj solo sugiere: no cambia la captura."],
@@ -869,7 +967,7 @@ let byNom = {};
 let fecha = store.get("pp.lastDate", hoyISO());
 let plan;             // {assign:{nom:{m,h}}, folio, semana, rutas, costoRuta, comedor}
 let brushM = "TE", brushH = null;
-let view = store.get("pp.view", READONLY?"reporte":"plan"); if(!["plan","asis","plantilla","reporte","comite"].includes(view)||(view==="comite"&&!esDueno())) view="plan";
+let view = store.get("pp.view", READONLY?"reporte":"plan"); if(!["plan","asis","plantilla","reporte","bitacora","comite"].includes(view)||(view==="comite"&&!esDueno())) view="plan";
 let brushA = "F";
 let lblMode = store.get("pp.lbl","nombre");
 let vacs = store.get("pp.vac",null);
@@ -1136,7 +1234,7 @@ function commit(){autoInclude();savePlan();render()}
 
 /* ---------- render ---------- */
 function renderViews(){
-  document.body.classList.remove("v-plan","v-asis","v-plantilla","v-reporte","v-comite"); document.body.classList.add("v-"+view);
+  document.body.classList.remove("v-plan","v-asis","v-plantilla","v-reporte","v-bitacora","v-comite"); document.body.classList.add("v-"+view);
   document.body.classList.toggle("ro",READONLY); document.body.classList.toggle("srv",!!SRV);
   document.querySelectorAll("#views button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===view);b.setAttribute("aria-selected",b.dataset.v===view)});
 }
@@ -1412,6 +1510,7 @@ function render(){
   renderViews(); $("#vtip").style.display="none";
   if(!people.length&&!ipp.length){ renderVacio(); return; }
   if(view==="reporte"){ renderReporte(); return; }
+  if(view==="bitacora"){ renderBitacora(); return; }
   if(view==="comite"){ renderComite(); return; }
   if(view==="plantilla"){ renderPlantilla(); return; }
   renderHeader();renderToolbar();renderBoard();
@@ -2707,7 +2806,9 @@ function renderReporte(){
         ${movs.length?`<div class="tblwrap"><table class="rtable"><tr><th>Fecha</th><th>Movimiento</th><th>Persona</th><th>Área</th></tr>${movs.map(m=>`<tr><td class="tk">${fCorta(m.f)}</td><td><span class="tagx ${m.tipo}">${m.tipo==="alta"?"Alta":"Baja"}</span></td><td><span class="nm">${esc(m.nombre)}</span><br><span class="mt">${m.nom}</span></td><td>${esc(areaTtl(m.area))}</td></tr>`).join("")}</table></div>`
           :`<p class="empty">Sin altas ni bajas en los últimos 30 días.</p>`}</section>
     </div>
+    ${bitPanelDG(R,wFull)}
     <footer class="rep-foot"><h4>Cómo se calcula</h4><ul>
+      <li>Paros de producción: incidentes de la pestaña Bitácora que tocan el periodo del reporte; las horas-hombre perdidas son personas paradas por horas de turno (07:00 a 19:00, sin días de descanso) dentro del periodo.</li>
       <li>Día: los indicadores son de ese día solamente. 7, 15 y 30 días: total de faltas entre total de programados de los días con asistencia capturada del periodo (no es un promedio de porcentajes), comparado contra el mismo número de días anteriores.</li>
       <li>Faltas por área: siempre de un solo día, el elegido. El porcentaje es sobre los programados de esa área ese día; el puesto sale del archivo de personal de RH.</li>
       <li>Programados de cada día: las personas del plan de ese día; si no hubo plan, toda la plantilla activa que ya había ingresado.</li>
@@ -3073,6 +3174,468 @@ $("#board").addEventListener("input",e=>{ if(bnOn()&&e.target.id==="bnQ"){ bnFlt
 $("#board").addEventListener("keydown",e=>{ if(bnOn()&&e.key==="Escape"&&bnEd){ e.preventDefault(); bnCerrarEd(); }
   if(bnOn()&&e.key==="Enter"&&bnEd&&e.target.matches("#bnJin,#bnOtra")){ e.preventDefault(); $('#board [data-bn="jsave"],#board [data-bn="vsave"]')?.click(); } });
 if(!esDueno()) $("#tabComite")?.remove();
+
+/* ---------- bitácora de incidentes (paros de producción) ---------- */
+// Una clave por incidente (pp.bit.<id>): dos coordinadores capturan a la vez y un índice compartido se pisaría.
+const CAT_INC=[
+  ["MAT","Falta de material o insumo","lámina, PTR, consumibles, soldadura"],
+  ["SRV","Servicios","gas, aire, energía eléctrica, agua"],
+  ["MTO","Falla de equipo o mantenimiento",""],
+  ["MON","Montacargas o grúa no disponible",""],
+  ["CAL","Calidad","rechazo, retrabajo, espera de liberación"],
+  ["ING","Ingeniería o dibujo","falta de plano, error de diseño"],
+  ["PLA","Programación o cambio de prioridad",""],
+  ["PER","Personal","falta de personal clave, capacitación"],
+  ["SEG","Seguridad","condición insegura, accidente"],
+  ["OTR","Otro",""]];
+const RESP_INC=["Almacén","Compras","Mantenimiento","Calidad","Ingeniería","Planeación","Producción","Seguridad e higiene","Recursos humanos","Proveedor externo","Sistemas"];
+const COORD_INC=[{n:"Felipe Gallegos",corto:"Felipe",zona:"Habilitado",macros:["HABILITADO"]},{n:"Eduardo Ramírez",corto:"Eduardo",zona:"Ensamble",macros:["ENSAMBLE","PINTURA"]}];
+const TURNO_INI="07:00", TURNO_FIN="19:00";   // turno que cuenta para las horas perdidas (días de descanso no cuentan)
+const catInc=c=>CAT_INC.find(x=>x[0]===c);
+const catTxt=c=>{ const x=catInc(c); return x?`${x[0]} ${x[1]}`:c||"—"; };
+let bitFecha=null, bitEd=null, bitAnul=null;
+let bitPer=(()=>{ try{ return localStorage.getItem("ppx.bitPer")==="sem"?"sem":"dia"; }catch(e){ return "dia"; } })();
+let bitFlt={coord:"",est:"",q:""};
+let bitRep={ini:null,fin:null,manual:false}, bitFmtCoord="";
+const bitYo=()=>{ try{ const v=localStorage.getItem("ppx.bitCoord"); return COORD_INC.some(c=>c.n===v)?v:""; }catch(e){ return ""; } };
+const bitRecordar=n=>{ try{ localStorage.setItem("ppx.bitCoord",n); }catch(e){} };
+const bitHM=(t=new Date())=>`${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`;
+const fH=n=>(Math.round(n*10)/10).toLocaleString("es-MX",{maximumFractionDigits:1});
+const fechaLargaDe=d=>`${DSL[dowDe(d)]} ${+d.slice(8,10)} de ${MESL[+d.slice(5,7)-1]} de ${d.slice(0,4)}`;
+const bitTs=(d,h)=>new Date(d+"T"+h).getTime();
+const bitSemDe=d=>{ const l=lunDe(d); return {ini:l,fin:isoMinus(l,-6)}; };
+function bitRango(){ if(!bitFecha) bitFecha=hoyISO(); return bitPer==="sem"?bitSemDe(bitFecha):{ini:bitFecha,fin:bitFecha}; }
+// macro de un área según el archivo de personal (campo 8 de la base): el más frecuente entre sus personas
+function bitMacroArea(k){ const c={}; people.concat(ipp).forEach(p=>{ if(p.areaRH===k&&p.macro){ const m=norm(p.macro); c[m]=(c[m]||0)+1; } }); const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; return e?e[0]:""; }
+const bitAreasDe=nom=>{ const c=COORD_INC.find(x=>x.n===nom); return c?Object.keys(AREA_MAP).filter(k=>c.macros.includes(bitMacroArea(k))):[]; };
+// "Corte y doblez" si están todas las áreas de la línea; si no, cada área
+function bitAreasTxt(areas){
+  const s=new Set(areas||[]), out=[];
+  for(const ln of LINE_ORDER){ const ks=Object.keys(AREA_MAP).filter(k=>AREA_MAP[k].linea===ln); if(!ks.length) continue;
+    const m=ks.filter(k=>s.has(k)); if(!m.length) continue;
+    if(ks.length>1&&m.length===ks.length) out.push(ln); else m.forEach(k=>out.push(areaTtl(k))); }
+  return out.join(", ")||"—";
+}
+function bitTodos(){
+  const out=[];
+  for(let n=0;n<localStorage.length;n++){ const k=localStorage.key(n);
+    if(k&&k.startsWith("pp.bit.")){ try{ const o=JSON.parse(localStorage.getItem(k)); if(o&&o.id&&o.fi&&o.hi) out.push(o); }catch(e){} } }
+  return out;
+}
+const bitIni=i=>bitTs(i.fi,i.hi);
+const bitAbierto=i=>!i.anulado&&!(i.ff&&i.hf);
+const bitFinMs=i=>i.ff&&i.hf?bitTs(i.ff,i.hf):Date.now();
+// horas de turno entre inicio y fin (o ahora), día por día: 07:00 a 19:00 salvo días de descanso; opcionalmente recortadas a [desde,hasta]
+function bitHT(i,desde,hasta){
+  let s=bitIni(i), e=bitFinMs(i);
+  if(desde) s=Math.max(s,bitTs(desde,"00:00"));
+  if(hasta) e=Math.min(e,bitTs(isoMinus(hasta,-1),"00:00"));
+  if(!(e>s)) return 0;
+  let h=0, d=isoLocal(s);
+  for(let n=0;n<800&&d<=isoLocal(e);n++,d=isoMinus(d,-1)){
+    if(cfg.semana[dowDe(d)].tipo==="descanso") continue;
+    const a=Math.max(s,bitTs(d,TURNO_INI)), b=Math.min(e,bitTs(d,TURNO_FIN));
+    if(b>a) h+=(b-a)/36e5; }
+  return h;
+}
+const bitHH=(i,desde,hasta)=>(+i.pers||0)*bitHT(i,desde,hasta);
+// ¿el incidente toca el periodo [ini,fin]?
+function bitToca(i,ini,fin){ return bitIni(i)<bitTs(isoMinus(fin,-1),"00:00") && bitFinMs(i)>=bitTs(ini,"00:00"); }
+const bitDesde=i=>`${fDiaC(i.fi)} ${i.hi}`;
+function bitDur(i){ return i.ff&&i.hf?`${fDiaC(i.ff)} ${i.hf}`:"abierto"; }
+function bitIncidentes(ini,fin,{anulados=false}={}){ return bitTodos().filter(i=>(anulados?true:!i.anulado)&&bitToca(i,ini,fin)); }
+function bitFiltrados(){
+  const {ini,fin}=bitRango(), q=norm(bitFlt.q);
+  return bitTodos().filter(i=>{
+    if(!bitToca(i,ini,fin)) return false;
+    if(bitFlt.est==="anulado"){ if(!i.anulado) return false; } else if(i.anulado) return false;
+    if(bitFlt.coord&&i.coord!==bitFlt.coord) return false;
+    if(bitFlt.est==="abierto"&&!bitAbierto(i)) return false;
+    if(bitFlt.est==="cerrado"&&bitAbierto(i)) return false;
+    if(q&&!norm([i.desc,i.resp,i.ticket,i.accion,i.impacto,i.coord,catTxt(i.cat),bitAreasTxt(i.areas)].join(" ")).includes(q)) return false;
+    return true;
+  }).sort((a,b)=>(bitAbierto(b)-bitAbierto(a))||bitIni(b)-bitIni(a));
+}
+function bitResumen(list,ini,fin){
+  const act=list.filter(i=>!i.anulado);
+  return {n:act.length, ab:act.filter(bitAbierto).length, hh:act.reduce((s,i)=>s+bitHH(i,ini,fin),0), ht:act.reduce((s,i)=>s+bitHT(i,ini,fin),0)};
+}
+function bitPorClave(list,ini,fin,fn){
+  const m={}; list.filter(i=>!i.anulado).forEach(i=>{ const k=fn(i); const x=(m[k] ||= {l:k,v:0,n:0}); x.v+=bitHH(i,ini,fin); x.n++; });
+  return Object.values(m).sort((a,b)=>b.v-a.v||b.n-a.n);
+}
+const bitGuardar=i=>{ i.editado=new Date().toISOString(); store.set("pp.bit."+i.id,i); };
+function bitNuevoId(){ const n=new Date(), p=x=>String(x).padStart(2,"0");
+  return `${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}-${Math.random().toString(36).slice(2,6).padEnd(4,"0")}`; }
+// personas programadas ese día en las áreas elegidas, sin las que tienen falta, incapacidad, vacación o permiso
+function bitSugerir(areas,d){
+  if(!areas.length||!d) return null;
+  const A=store.get("pp.asis."+d,{}), s=new Set(areas), {set}=progDe(d); let n=0;
+  set.forEach(nom=>{ const p=personaEn(nom,d); if(s.has(areaDe(p,d).area)&&!A[nom]) n++; });
+  return n;
+}
+
+/* ----- vista ----- */
+function bitBarrasSVG(rows,W,color,label,unit="HH"){
+  if(!rows.length) return `<p class="empty">Sin datos en el periodo.</p>`;
+  const st=W<480, rowH=st?52:36, L=st?0:Math.min(176,Math.round(W*.38)), Rm=st?84:112, T=4, H=T+rows.length*rowH, iw=Math.max(40,W-L-Rm), max=Math.max(...rows.map(r=>r.v),.1);
+  let s="";
+  rows.forEach((r,i)=>{ const yy=T+i*rowH, bh=16, by=st?yy+26:yy+(rowH-bh)/2, w=r.v/max*iw;
+    s+= st?`<text x="0" y="${yy+16}" style="fill:var(--ink);font-size:14px">${esc(r.l)}</text>`:etiquetaSvg(parteEtiqueta(r.l,L-16),L-12,by);
+    s+=`<line class="bl" x1="${L}" x2="${L}" y1="${by-4}" y2="${by+bh+4}"/>`;
+    s+= w>0?`<path d="${barRight(L,by,Math.max(w,2),bh,4)}" fill="${color}"/>`:"";
+    s+=`<text class="vl tk" x="${L+w+8}" y="${by+12}">${fH(r.v)} ${unit}</text>`; });
+  return `<svg class="vz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label+": "+rows.map(r=>`${r.l} ${fH(r.v)} ${unit}`).join(", "))}">${s}</svg>`;
+}
+function bitTablaDatos(rows,t1){ return rows.length?`<details class="vdata"><summary>Ver datos</summary><div class="tblwrap"><table><tr><th>${t1}</th><th class="r">Incidentes</th><th class="r">HH perdidas</th></tr>${rows.map(r=>`<tr><td>${esc(r.l)}</td><td class="r">${r.n}</td><td class="r">${fH(r.v)}</td></tr>`).join("")}</table></div></details>`:""; }
+function bitAbiertosHTML(){
+  const ab=bitTodos().filter(bitAbierto).sort((a,b)=>bitIni(a)-bitIni(b));
+  if(!ab.length) return "";
+  return `<div class="bt-ab" role="alert"><h3><span aria-hidden="true">⚠</span> ${ab.length===1?"1 incidente abierto":`${ab.length} incidentes abiertos`}</h3><ul>${ab.map(i=>`<li><b>${esc(i.desc)}</b><span>${esc(catTxt(i.cat))} · ${esc(bitAreasTxt(i.areas))} · ${esc(i.coord)}</span>
+    <span>Abierto desde ${bitDesde(i)} · <b>${fH(bitHT(i))} h de turno</b> · ${+i.pers||0} ${(+i.pers||0)===1?"persona":"personas"} · <b>${fH(bitHH(i))} HH perdidas</b>${i.resp?` · Responsable: ${esc(i.resp)}`:""}</span></li>`).join("")}</ul></div>`;
+}
+function bitFilaHTML(i,ini,fin){
+  const ab=bitAbierto(i), cont=bitIni(i)<bitTs(ini,"00:00"), ht=bitHT(i), hh=bitHH(i), hp=bitHH(i,ini,fin);
+  const puede=!READONLY&&!i.anulado;
+  const hrs=ab?`${i.hi} → abierto`:(i.ff===i.fi?`${i.hi}–${i.hf}`:`${i.hi} → ${fDiaC(i.ff)} ${i.hf}`);
+  const est=i.anulado?`<span class="bt-est an">Anulado</span>`:ab?`<span class="bt-est ab">Abierto</span>`:`<span class="bt-est ce">Cerrado</span>`;
+  const hist=(i.hist||[]).length?`<details class="bt-hist"><summary>Historial (${i.hist.length})</summary><ul>${i.hist.map(h=>`<li>${new Date(h.en).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})} · ${esc(h.por||"")}: ${esc(h.txt||"")}</li>`).join("")}</ul></details>`:"";
+  const anul=bitAnul===i.id?`<div class="bt-anul"><label class="bt-f" for="btMot">Motivo de la anulación<input type="text" id="btMot" autocomplete="off" aria-describedby="btMotE"></label><p class="bn-err" id="btMotE" hidden></p>
+      <div class="bn-edact"><button type="button" class="btn primary bn-b" data-bt="anul-ok" data-id="${i.id}">Anular incidente</button><button type="button" class="btn bn-b" data-bt="anul-no">Cancelar</button></div></div>`:"";
+  return `<article class="bt-row${ab?" abierto":""}${i.anulado?" anulado":""}" data-id="${i.id}">
+    <div class="bt-time"><b>${esc(hrs)}</b><span>${fDiaC(i.fi)}</span>${cont?`<span class="bt-cont">Continúa</span>`:""}</div>
+    <div class="bt-main">
+      <div class="bt-tags"><span class="bt-cat" title="${esc(catTxt(i.cat))}">${esc(catTxt(i.cat))}</span>${est}<span class="bt-mt">${esc(i.coord)}</span></div>
+      <p class="bt-desc">${esc(i.desc)}</p>
+      <p class="bt-mt">Áreas: ${esc(bitAreasTxt(i.areas))}${i.resp?` · Responsable: ${esc(i.resp)}`:""}${i.ticket?` · Ticket: ${esc(i.ticket)}`:""}</p>
+      ${i.accion?`<p class="bt-mt"><b>Acción:</b> ${esc(i.accion)}</p>`:""}${i.impacto?`<p class="bt-mt"><b>Impacto:</b> ${esc(i.impacto)}</p>`:""}
+      ${i.anulado?`<p class="bt-mt"><b>Motivo de anulación:</b> ${esc(i.anulMotivo||"")}</p>`:""}${hist}${anul}</div>
+    <div class="bt-num"><div><b>${+i.pers||0}</b> ${(+i.pers||0)===1?"persona":"personas"}</div><div><b>${fH(ht)}</b> h de turno</div><div><b>${fH(hh)}</b> HH perdidas</div>${(cont||(!ab&&i.ff>fin))&&Math.abs(hp-hh)>.05?`<div class="bt-mt">En el periodo: ${fH(hp)} HH</div>`:""}</div>
+    ${puede?`<div class="bt-act editonly"><button type="button" class="btn bn-b" data-bt="edit" data-id="${i.id}">Editar</button>${ab?`<button type="button" class="btn bn-b" data-bt="cerrar" data-id="${i.id}">Cerrar ahora</button>`:""}<button type="button" class="btn bn-b" data-bt="anul" data-id="${i.id}">Anular</button></div>`:""}
+  </article>`;
+}
+function bitDynHTML(){
+  const {ini,fin}=bitRango(), list=bitFiltrados(), T=bitResumen(list,ini,fin), hay=bitTodos().filter(i=>!i.anulado).length;
+  const per=ini===fin?fechaLargaDe(ini):`${fDiaC(ini)} al ${fDiaC(fin)} de ${fin.slice(0,4)}`;
+  const tiles=[["Incidentes",T.n,"en el periodo"],["Abiertos",T.ab,"sin hora de fin"],["Horas-hombre perdidas",fH(T.hh),"personas × horas de turno"],["Horas de turno perdidas",fH(T.ht),"suma de duraciones"]];
+  const filtrado=bitFlt.coord||bitFlt.est||bitFlt.q;
+  return `${bitAbiertosHTML()}
+    <section class="bt-kpi" aria-label="Resumen del periodo">${tiles.map(t=>`<div class="tile"><div class="lbl">${t[0]}</div><div class="val">${t[1]}</div><div class="sub">${t[2]}</div></div>`).join("")}</section>
+    <section class="panel"><h3>Incidentes · ${esc(per)}</h3><p class="ps">${filtrado?"Con los filtros elegidos. ":""}Los abiertos de días anteriores aparecen marcados como “Continúa”.</p>
+      ${list.length?`<div class="bt-list">${list.map(i=>bitFilaHTML(i,ini,fin)).join("")}</div>`
+        :`<p class="empty">${hay||filtrado?"Sin incidentes con estos filtros en el periodo.":"Todavía no hay incidentes registrados."}${READONLY?"":" Usa Registrar incidente para anotar el primero."}</p>`}</section>`;
+}
+function bitBarHTML(){
+  const {ini,fin}=bitRango(), hoy=hoyISO(), etq=bitPer==="sem"?`Semana ${isoWeek(new Date(ini+"T12:00"))} · ${fDiaC(ini)} al ${fDiaC(fin)}`:fechaLargaDe(ini);
+  return `<div class="bt-bar noprint" role="group" aria-label="Periodo y filtros">
+    <div class="bt-nav"><button type="button" class="btn bn-nav" data-bt="prev" aria-label="${bitPer==="sem"?"Semana anterior":"Día anterior"}">‹</button>
+      <input type="date" id="btFecha" aria-label="Fecha" value="${bitFecha}"><button type="button" class="btn bn-nav" data-bt="next" aria-label="${bitPer==="sem"?"Semana siguiente":"Día siguiente"}">›</button>
+      <button type="button" class="btn bn-b" data-bt="hoy"${bitFecha===hoy?" disabled":""}>Hoy</button></div>
+    <div class="seg bt-per" role="group" aria-label="Periodo">${[["dia","Día"],["sem","Semana"]].map(([v,t])=>`<button type="button" data-bt="per" data-p="${v}" aria-pressed="${v===bitPer}">${t}</button>`).join("")}</div>
+    <span class="bt-lbl" id="btLbl" aria-live="polite">${esc(etq)}</span>
+    <label class="bt-f">Coordinador<select id="btFC"><option value="">Todos</option>${COORD_INC.map(c=>`<option value="${c.n}"${bitFlt.coord===c.n?" selected":""}>${c.corto} · ${c.zona}</option>`).join("")}</select></label>
+    <label class="bt-f">Estado<select id="btFE">${[["","Todos"],["abierto","Abiertos"],["cerrado","Cerrados"],["anulado","Anulados"]].map(([v,t])=>`<option value="${v}"${bitFlt.est===v?" selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="bt-f bt-q">Buscar<input type="search" id="btQ" value="${esc(bitFlt.q)}" autocomplete="off"></label></div>`;
+}
+function bitHerrHTML(){
+  if(!bitRep.manual){ const w=bitSemDe(bitFecha); bitRep.ini=w.ini; bitRep.fin=w.fin; }
+  const yo=bitFmtCoord||bitYo();
+  return `<section class="panel noprint"><h3>Formato del día y reportes</h3>
+    <p class="ps">Cada coordinador descarga o imprime su formato del día con la fecha elegida arriba (${fechaLargaDe(bitFecha)}) y lo llena en piso. El reporte resume el rango para la junta.</p>
+    <div class="bt-tools">
+      <div class="bt-tg"><label class="bt-f">Formato para<select id="btFmtC"><option value="">Elige coordinador</option>${COORD_INC.map(c=>`<option value="${c.n}"${yo===c.n?" selected":""}>${c.corto} · ${c.zona}</option>`).join("")}</select></label>
+        <p class="bn-err" id="btFmtE" hidden></p>
+        <div class="bn-edact"><button type="button" class="btn bn-b" data-bt="fmt-xls">Descargar formato del día (Excel)</button><button type="button" class="btn bn-b" data-bt="fmt-imp">Imprimir formato del día</button></div></div>
+      <div class="bt-tg"><div class="bt-rng"><label class="bt-f">Desde<input type="date" id="btRI" value="${bitRep.ini}"></label><label class="bt-f">Hasta<input type="date" id="btRF" value="${bitRep.fin}"></label></div>
+        <p class="bn-err" id="btRepE" hidden></p>
+        <div class="bn-edact"><button type="button" class="btn bn-b" data-bt="rep-imp">Imprimir reporte ${bitRep.manual?"del rango":"de la semana"}</button><button type="button" class="btn bn-b" data-bt="rep-xls">Descargar incidentes (Excel)</button></div></div>
+    </div></section>`;
+}
+function renderBitacora(){
+  if(!bitFecha) bitFecha=hoyISO();
+  // con el formulario abierto solo se repinta lo que no se está escribiendo (llegan cambios del otro coordinador)
+  if(bitEd&&$("#bitForm")&&$("#bitDyn")){ $("#bitDyn").innerHTML=bitDynHTML(); return; }
+  const sy=window.scrollY; bitEd=null;
+  $("#board").innerHTML=`<div class="rep bt">
+    <div class="rep-head"><div style="flex:1;min-width:240px"><h2>Bitácora de incidentes</h2><p>Paros de producción registrados por los coordinadores de Habilitado y Ensamble. Sirven como evidencia de lo que detiene la producción y quién puede resolverlo.</p></div>
+      ${READONLY?"":`<button type="button" class="btn primary lg noprint editonly" data-bt="nuevo" id="btNuevo">Registrar incidente</button>`}</div>
+    ${bitBarHTML()}
+    <div id="bitFormBox"></div>
+    <div id="bitDyn" class="bt-dyn">${bitDynHTML()}</div>
+    ${bitHerrHTML()}
+    <footer class="rep-foot"><h4>Cómo se calcula</h4><ul>
+      <li>Horas de turno: tiempo del incidente dentro del turno de 07:00 a 19:00 de cada día, sin contar los días de descanso de la semana tipo. Si sigue abierto, cuenta hasta este momento.</li>
+      <li>Horas-hombre perdidas: personas paradas × horas de turno. En los recuadros y reportes solo cuenta la parte que cae dentro del periodo.</li>
+      <li>Anular conserva el registro con su motivo y lo excluye de los totales. Todos los cambios quedan en el historial del incidente.</li></ul></footer></div>`;
+  window.scrollTo(0,sy);
+}
+const bitSoloDyn=()=>{ const d=$("#bitDyn"); if(d) d.innerHTML=bitDynHTML(); };
+function bitSyncBar(){ const b=$("#board .bt-bar"); if(!b) return; const t=document.createElement("div"); t.innerHTML=bitBarHTML();
+  const foco=document.activeElement&&document.activeElement.id; b.replaceWith(t.firstElementChild); if(foco&&$("#"+foco)) $("#"+foco).focus(); }
+function bitIr(d){ bitFecha=d; bitAnul=null; if(!bitRep.manual) bitRep.ini=bitRep.fin=null; bitSyncBar(); bitSoloDyn(); bitSyncHerr(); }
+function bitSyncHerr(){ const p=$("#board section.panel.noprint:has(.bt-tools)"); if(!p) return; const t=document.createElement("div"); t.innerHTML=bitHerrHTML(); p.replaceWith(t.firstElementChild); }
+
+/* ----- formulario (en línea, arriba de la lista) ----- */
+function bitFormHTML(i){
+  const nuevo=!i.id, areas=new Set(i.areas||[]), ya=!!(i.ff&&i.hf), hoy=hoyISO(), ahora=bitHM();
+  const grupos=LINE_ORDER.map(ln=>({ln,ks:Object.keys(AREA_MAP).filter(k=>AREA_MAP[k].linea===ln)})).filter(g=>g.ks.length);
+  return `<section class="panel bt-form" id="bitForm" aria-labelledby="btFT"><h3 id="btFT">${nuevo?"Registrar incidente":"Editar incidente"}</h3>
+    <p class="ps">Anota lo que detuvo la producción. Lo obligatorio está marcado; lo demás puedes completarlo después con Editar.</p>
+    <div class="bt-grid">
+      <label class="bt-f">Coordinador (obligatorio)<select id="btCoord" data-v="coord" aria-describedby="btE-coord"><option value="">Elige tu nombre</option>${COORD_INC.map(c=>`<option value="${c.n}"${i.coord===c.n?" selected":""}>${c.n} · ${c.zona}</option>`).join("")}</select><span class="bn-err" id="btE-coord" hidden></span></label>
+      <div class="bt-f"><span>Inicio (obligatorio)</span><div class="bt-dt"><input type="date" id="btFi" data-v="ini" aria-label="Fecha de inicio" value="${i.fi||hoy}"><input type="time" id="btHi" data-v="ini" aria-label="Hora de inicio" value="${i.hi||ahora}"></div><span class="bn-err" id="btE-ini" hidden></span></div>
+      <div class="bt-f"><label class="bt-chk"><input type="checkbox" id="btYa"${ya?" checked":""}> El incidente ya terminó</label>
+        <div class="bt-dt" id="btFinBox"${ya?"":" hidden"}><input type="date" id="btFf" data-v="fin" aria-label="Fecha de fin" value="${i.ff||hoy}"><input type="time" id="btHf" data-v="fin" aria-label="Hora de fin" value="${i.hf||ahora}"></div><span class="bn-err" id="btE-fin" hidden></span></div>
+      <label class="bt-f">Categoría (obligatoria)<select id="btCat" data-v="cat" aria-describedby="btE-cat"><option value="">Elige la categoría</option>${CAT_INC.map(c=>`<option value="${c[0]}"${i.cat===c[0]?" selected":""}>${c[0]} · ${c[1]}${c[2]?` (${c[2]})`:""}</option>`).join("")}</select><span class="bn-err" id="btE-cat" hidden></span></label>
+    </div>
+    <fieldset class="bt-areas" id="btAreas"><legend>Áreas afectadas (obligatorio)</legend>
+      <div class="bn-edact"><button type="button" class="btn bn-b" data-bt="areas-coord">Marcar las áreas del coordinador</button><button type="button" class="btn bn-b" data-bt="areas-none">Quitar todas</button></div>
+      ${grupos.map(g=>`<div class="bt-g"><div class="bt-gl">${esc(g.ln)}</div><div class="bn-chips">${g.ks.map(k=>`<label class="bn-chip"><input type="checkbox" name="btArea" value="${k}" data-v="areas"${areas.has(k)?" checked":""}>${esc(areaTtl(k))}</label>`).join("")}</div></div>`).join("")}
+      <span class="bn-err" id="btE-areas" hidden></span></fieldset>
+    <label class="bt-f bt-wide">Descripción (obligatoria)<textarea id="btDesc" data-v="desc" rows="3" aria-describedby="btE-desc">${esc(i.desc||"")}</textarea><span class="bn-err" id="btE-desc" hidden></span></label>
+    <div class="bt-grid">
+      <label class="bt-f">Personas paradas (obligatorio)<input type="number" id="btPers" data-v="pers" inputmode="numeric" min="0" step="1" value="${i.pers??""}" aria-describedby="btE-pers btSug"><span class="hint" id="btSug"></span><span class="bn-err" id="btE-pers" hidden></span></label>
+      <label class="bt-f">Área responsable<select id="btResp"><option value="">Por definir</option>${RESP_INC.map(r=>`<option${i.resp===r?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
+      <label class="bt-f">Número de ticket (opcional)<input type="text" id="btTick" autocomplete="off" value="${esc(i.ticket||"")}"></label>
+      <label class="bt-f">Acción tomada (opcional)<input type="text" id="btAcc" autocomplete="off" value="${esc(i.accion||"")}"></label>
+    </div>
+    <label class="bt-f bt-wide">Impacto estimado (opcional)<input type="text" id="btImp" autocomplete="off" value="${esc(i.impacto||"")}"><span class="hint">Piezas o periodos que no se produjeron, por ejemplo: 12 niveladoras del periodo 2.</span></label>
+    <div class="bn-edact"><button type="button" class="btn primary bn-b" data-bt="guardar">${nuevo?"Guardar incidente":"Guardar cambios"}</button><button type="button" class="btn bn-b" data-bt="cancelar">Cancelar</button></div></section>`;
+}
+function bitAbrirForm(i){
+  bitEd={id:i&&i.id||null,persTocado:!!(i&&i.id),areasTocadas:!!(i&&i.id)};
+  const base=i||{coord:bitYo(),fi:hoyISO(),hi:bitHM(),areas:bitAreasDe(bitYo())};
+  $("#bitFormBox").innerHTML=bitFormHTML(base); bitSugerirUI();
+  const p=$("#bitForm"); p.scrollIntoView({block:"start",behavior:"smooth"}); setTimeout(()=>{ const c=$(base.coord?"#btCat":"#btCoord"); if(c) c.focus({preventScroll:true}); },0);
+}
+function bitCerrarForm(){ bitEd=null; const b=$("#bitFormBox"); if(b) b.innerHTML=""; $("#btNuevo")?.focus(); }
+const bitAreasSel=()=>[...document.querySelectorAll('#bitForm input[name="btArea"]:checked')].map(x=>x.value);
+function bitSugerirUI(){
+  const s=$("#btSug"); if(!s) return;
+  const ar=bitAreasSel(), d=$("#btFi").value, n=bitSugerir(ar,d);
+  if(n===null){ s.textContent="Elige las áreas para sugerir cuántas personas había programadas."; return; }
+  // solo referencia: llenarlo solo inflaría las horas-hombre si no todas las personas de esas áreas se pararon
+  s.textContent=`Referencia: ${n} ${n===1?"persona programada":"personas programadas"} en esas áreas el ${fDiaC(d)}. Escribe solo las que realmente se pararon.`;
+}
+function bitErr(k,msg){ const e=$("#btE-"+k); if(!e) return !msg; e.textContent=msg||""; e.hidden=!msg;
+  document.querySelectorAll(`#bitForm [data-v="${k}"]`).forEach(x=>{ if(msg) x.setAttribute("aria-invalid","true"); else x.removeAttribute("aria-invalid"); }); return !msg; }
+function bitValida(k){
+  const v=id=>($(id)||{}).value||"";
+  if(k==="coord") return bitErr(k,v("#btCoord")?"":"Elige quién registra el incidente.");
+  if(k==="cat") return bitErr(k,v("#btCat")?"":"Elige la categoría del paro.");
+  if(k==="desc") return bitErr(k,v("#btDesc").trim()?"":"Describe qué pasó, por ejemplo: sin gas en montacargas.");
+  if(k==="areas") return bitErr(k,bitAreasSel().length?"":"Marca al menos un área afectada.");
+  if(k==="pers"){ const t=v("#btPers"); return bitErr(k,t!==""&&Number.isInteger(+t)&&+t>=0?"":"Escribe cuántas personas quedaron paradas (0 si ninguna)."); }
+  if(k==="ini"){ if(!v("#btFi")||!v("#btHi")) return bitErr(k,"Escribe la fecha y la hora de inicio.");
+    return bitErr(k,bitTs(v("#btFi"),v("#btHi"))>Date.now()+5*6e4?"La hora de inicio es posterior a este momento. Revisa la fecha y la hora.":""); }
+  if(k==="fin"){ if(!$("#btYa").checked) return bitErr(k,"");
+    if(!v("#btFf")||!v("#btHf")) return bitErr(k,"Escribe la fecha y la hora en que terminó.");
+    if(v("#btFi")&&v("#btHi")&&bitTs(v("#btFf"),v("#btHf"))<bitTs(v("#btFi"),v("#btHi"))) return bitErr(k,"El fin es anterior al inicio. Revisa las horas.");
+    return bitErr(k,bitTs(v("#btFf"),v("#btHf"))>Date.now()+5*6e4?"La hora de fin es posterior a este momento. Revisa la fecha y la hora.":""); }
+  return true;
+}
+function bitGuardarForm(){
+  const orden=["coord","ini","fin","cat","areas","desc","pers"]; let primero=null;
+  orden.forEach(k=>{ if(!bitValida(k)&&!primero) primero=k; });
+  if(primero){ const f={coord:"#btCoord",ini:"#btFi",fin:"#btFf",cat:"#btCat",areas:'#bitForm input[name="btArea"]',desc:"#btDesc",pers:"#btPers"}[primero]; const el=$(f); if(el){ el.focus(); } return; }
+  const v=id=>$(id).value, ahora=new Date().toISOString(), yo=v("#btCoord"), ya=$("#btYa").checked;
+  const prev=bitEd.id?bitTodos().find(x=>x.id===bitEd.id):null;
+  const i=prev||{id:bitNuevoId(),creado:ahora,anulado:false,hist:[]};
+  Object.assign(i,{coord:yo,fi:v("#btFi"),hi:v("#btHi"),ff:ya?v("#btFf"):null,hf:ya?v("#btHf"):null,areas:bitAreasSel(),cat:v("#btCat"),desc:v("#btDesc").trim(),
+    pers:+v("#btPers"),resp:v("#btResp"),ticket:v("#btTick").trim(),accion:v("#btAcc").trim(),impacto:v("#btImp").trim()});
+  i.hist=(i.hist||[]).concat([{en:ahora,por:yo,txt:prev?"Editó el incidente":"Registró el incidente"}]);
+  bitRecordar(yo); bitGuardar(i);
+  const nuevoId=i.id; bitEd=null;
+  // si el filtro o el periodo lo esconden, se ajustan para que se vea lo que se acaba de guardar
+  const r=bitRango(); if(!bitToca(i,r.ini,r.fin)) bitFecha=i.fi;
+  if(bitFlt.coord&&bitFlt.coord!==i.coord) bitFlt.coord="";
+  if(bitFlt.est&&bitFlt.est!==(bitAbierto(i)?"abierto":"cerrado")) bitFlt.est="";
+  if(bitFlt.q) bitFlt.q="";
+  renderBitacora(); toast(prev?"Cambios guardados":"Incidente registrado");
+  $(`#board .bt-row[data-id="${nuevoId}"]`)?.scrollIntoView({block:"center"});
+}
+function bitCerrarAhora(id){
+  const i=bitTodos().find(x=>x.id===id); if(!i) return; const n=new Date();
+  i.ff=isoLocal(n); i.hf=bitHM(n); const por=bitYo()||i.coord;
+  (i.hist ||= []).push({en:n.toISOString(),por,txt:"Cerró el incidente"}); bitGuardar(i); bitSoloDyn(); toast("Incidente cerrado");
+}
+function bitAnular(id){
+  const m=$("#btMot").value.trim(); const e=$("#btMotE");
+  if(!m){ e.textContent="Escribe el motivo de la anulación."; e.hidden=false; $("#btMot").focus(); return; }
+  const i=bitTodos().find(x=>x.id===id); if(!i) return; const por=bitYo()||i.coord;
+  i.anulado=true; i.anulMotivo=m; (i.hist ||= []).push({en:new Date().toISOString(),por,txt:"Anuló el incidente: "+m}); bitGuardar(i);
+  bitAnul=null; bitSoloDyn(); toast("Incidente anulado");
+}
+
+/* ----- formato del día y reporte ----- */
+function bitDatosFormato(nom,d){
+  const c=COORD_INC.find(x=>x.n===nom), ar=bitAreasDe(nom), s=new Set(ar), t0=bitTs(d,"00:00");
+  const cont=bitTodos().filter(i=>bitAbierto(i)&&bitIni(i)<t0&&(i.coord===nom||(i.areas||[]).some(k=>s.has(k)))).sort((a,b)=>bitIni(a)-bitIni(b));
+  return {c,ar,cont,areasTxt:bitAreasTxt(ar)};
+}
+const FMT_COLS=["Hora inicio","Hora fin","Línea / área","Categoría (código)","Descripción","Personas paradas","Área responsable","Ticket","Acción tomada","Firma de enterado del área responsable"];
+const FMT_ANCHOS=[11,9,24,12,38,11,16,10,26,26];
+const bitLeyendaCat=()=>CAT_INC.map(c=>`${c[0]} = ${c[1]}`).join(" · ");
+const bitContFila=i=>[`${fDiaC(i.fi)} ${i.hi}`,"",bitAreasTxt(i.areas),i.cat,i.desc,+i.pers||0,i.resp||"",i.ticket||"",i.accion||"",""];
+async function bitExcelFormato(nom,d){
+  const D=bitDatosFormato(nom,d), wb=new ExcelJS.Workbook(), ws=wb.addWorksheet("Bitácora del día");
+  const F={name:"Arial",size:10}, FB={name:"Arial",size:10,bold:true}, borde={style:"thin",color:{argb:"FF777777"}}, box={top:borde,left:borde,bottom:borde,right:borde};
+  ws.columns=FMT_ANCHOS.map(w=>({width:w}));
+  const fila=(vals,h,font)=>{ const r=ws.addRow(vals); if(h) r.height=h; r.font=font||F; return r; };
+  const unir=(r,a,b)=>ws.mergeCells(r,a,r,b);
+  let r=fila(["BISON"],24,{name:"Arial",size:16,bold:true}); unir(r.number,1,10);
+  r=fila(["Bitácora de incidentes de producción"],20,{name:"Arial",size:13,bold:true}); unir(r.number,1,10);
+  r=fila(["Fecha: "+fechaLargaDe(d),"","","","","Coordinador: "+`${D.c.n} (${D.c.zona})`],18,FB); unir(r.number,1,5); unir(r.number,6,10);
+  r=fila(["Áreas: "+D.areasTxt],Math.max(18,Math.ceil(D.areasTxt.length/150)*14+4),F); unir(r.number,1,10); r.alignment={wrapText:true,vertical:"top"};
+  fila([]);
+  r=fila(["Incidentes abiertos que continúan (anota si se cerró y a qué hora)"],20,FB); unir(r.number,1,10); r.getCell(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE8E8E8"}};
+  const hdr=()=>{ const h=fila(FMT_COLS,32,FB); h.alignment={wrapText:true,vertical:"middle",horizontal:"center"}; h.eachCell(c=>{ c.border=box; c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE8E8E8"}}; }); return h; };
+  hdr();
+  if(D.cont.length) D.cont.forEach(i=>{ const x=fila(bitContFila(i),Math.max(30,Math.ceil(String(i.desc).length/42)*13+6)); x.alignment={wrapText:true,vertical:"top"}; x.eachCell({includeEmpty:true},c=>c.border=box); });
+  else { const x=fila(["Sin incidentes abiertos que continúen."],22); unir(x.number,1,10); x.getCell(1).border=box; x.alignment={vertical:"middle"}; }
+  fila([],8);
+  r=fila(["Incidentes del día"],20,FB); unir(r.number,1,10); r.getCell(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE8E8E8"}};
+  const h2=hdr();
+  for(let n=0;n<15;n++){ const x=fila(["","","","","","","","","",""],24); x.eachCell({includeEmpty:true},c=>c.border=box); }
+  fila([],8);
+  r=fila(["Categorías: "+bitLeyendaCat()],30,F); unir(r.number,1,10); r.alignment={wrapText:true,vertical:"top"};
+  r=fila(["Responsables: "+RESP_INC.join(" · ")],30,F); unir(r.number,1,10); r.alignment={wrapText:true,vertical:"top"};
+  ws.pageSetup={orientation:"landscape",paperSize:1,fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,
+    margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2},printTitlesRow:`${h2.number}:${h2.number}`,printArea:`A1:J${ws.rowCount}`};
+  const buf=await wb.xlsx.writeBuffer();
+  await (downloads||browserDownloads).save({filename:`Bitácora de incidentes ${d} ${D.c.corto}.xlsx`,data:new Blob([buf])});
+  toast("Formato del día descargado");
+}
+function bitHtmlFormato(nom,d){
+  const PRN=[8,7,26,10,25,9,12,8,15,16], D=bitDatosFormato(nom,d), cols=`<colgroup>${PRN.map(w=>`<col style="width:${(w/PRN.reduce((a,b)=>a+b,0)*100).toFixed(2)}%">`).join("")}</colgroup>`;
+  const th=`<thead><tr>${FMT_COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead>`;
+  const filaH=v=>`<tr>${v.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`;
+  return `<div class="bp bt-p"><div class="bt-ph"><div><b class="bt-brand">BISON</b><h1>Bitácora de incidentes de producción</h1></div><div class="bt-pf"><p><b>Fecha:</b> ${fechaLargaDe(d)}</p><p><b>Coordinador:</b> ${esc(D.c.n)} (${esc(D.c.zona)})</p></div></div>
+    <p><b>Áreas:</b> ${esc(D.areasTxt)}</p>
+    <h2>Incidentes abiertos que continúan <small>Anota si se cerró y a qué hora</small></h2>
+    <table class="bt-t">${cols}${th}<tbody>${D.cont.length?D.cont.map(i=>filaH(bitContFila(i))).join(""):`<tr><td colspan="10">Sin incidentes abiertos que continúen.</td></tr>`}</tbody></table>
+    <h2>Incidentes del día</h2>
+    <table class="bt-t bt-vacia">${cols}${th}<tbody>${Array.from({length:15},()=>`<tr>${"<td></td>".repeat(10)}</tr>`).join("")}</tbody></table>
+    <p class="leyenda"><b>Categorías:</b> ${esc(bitLeyendaCat())}.<br><b>Responsables:</b> ${RESP_INC.map(esc).join(" · ")}.</p></div>`;
+}
+function bitHtmlReporte(ini,fin){
+  const list=bitIncidentes(ini,fin).sort((a,b)=>bitIni(a)-bitIni(b)), T=bitResumen(list,ini,fin);
+  const pc=bitPorClave(list,ini,fin,i=>catTxt(i.cat)), pr=bitPorClave(list,ini,fin,i=>i.resp||"Por definir");
+  const ab=bitTodos().filter(bitAbierto).sort((a,b)=>bitIni(a)-bitIni(b)), rango=ini===fin?fechaLargaDe(ini):`${fDiaC(ini)} al ${fDiaC(fin)} de ${fin.slice(0,4)}`;
+  const emitido=new Date().toLocaleString("es-MX",{dateStyle:"long",timeStyle:"short"});
+  return `<div class="bp bt-p"><div class="bt-ph"><div><b class="bt-brand">BISON</b><h1>Reporte de incidentes de producción</h1></div><div class="bt-pf"><p><b>Rango:</b> ${esc(rango)}</p><p><b>Emitido:</b> ${esc(emitido)}</p></div></div>
+    <div class="bt-sum"><div><b>${T.n}</b>incidentes</div><div><b>${T.ab}</b>abiertos al cierre</div><div><b>${fH(T.hh)}</b>HH perdidas</div><div><b>${fH(T.ht)}</b>horas de turno perdidas</div></div>
+    <div class="bt-par"><div><h2>HH perdidas por categoría</h2>${bitBarrasSVG(pc,370,"var(--s1)","HH perdidas por categoría")}</div><div><h2>HH perdidas por área responsable</h2>${bitBarrasSVG(pr,370,"var(--s2)","HH perdidas por área responsable")}</div></div>
+    <h2>Incidentes del rango</h2>
+    ${list.length?`<table class="bt-t"><colgroup><col style="width:9%"><col style="width:9%"><col style="width:15%"><col style="width:14%"><col><col style="width:6%"><col style="width:11%"><col style="width:7%"><col style="width:7%"></colgroup>
+    <thead><tr><th>Inicio</th><th>Fin</th><th>Áreas</th><th>Categoría</th><th>Descripción</th><th>Pers.</th><th>Responsable</th><th>Horas de turno</th><th>HH perdidas</th></tr></thead><tbody>${list.map(i=>`<tr><td>${esc(bitDesde(i))}</td><td>${esc(bitDur(i))}</td><td>${esc(bitAreasTxt(i.areas))}</td><td>${esc(catTxt(i.cat))}</td><td>${esc(i.desc)}${i.ticket?` (ticket ${esc(i.ticket)})`:""}${i.accion?`<br>Acción: ${esc(i.accion)}`:""}${i.impacto?`<br>Impacto: ${esc(i.impacto)}`:""}</td><td>${+i.pers||0}</td><td>${esc(i.resp||"Por definir")}</td><td>${fH(bitHT(i,ini,fin))}</td><td>${fH(bitHH(i,ini,fin))}</td></tr>`).join("")}</tbody></table>
+    <p class="leyenda">Las horas se cuentan solo dentro del rango, en turno de ${TURNO_INI} a ${TURNO_FIN} y sin días de descanso. HH = personas paradas × horas de turno.</p>`:`<p>Sin incidentes registrados en el rango.</p>`}
+    <h2>Incidentes abiertos al cierre del reporte</h2>
+    ${ab.length?`<table class="bt-t"><colgroup><col style="width:12%"><col><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:10%"></colgroup><thead><tr><th>Abierto desde</th><th>Descripción</th><th>Áreas</th><th>Responsable</th><th>Horas de turno</th><th>HH perdidas</th></tr></thead><tbody>${ab.map(i=>`<tr><td>${esc(bitDesde(i))}</td><td>${esc(i.desc)}</td><td>${esc(bitAreasTxt(i.areas))}</td><td>${esc(i.resp||"Por definir")}</td><td>${fH(bitHT(i))}</td><td>${fH(bitHH(i))}</td></tr>`).join("")}</tbody></table>`:`<p>No hay incidentes abiertos.</p>`}</div>`;
+}
+function bitImprimir(html,cls){
+  let e=$("#bitPrint"); if(!e){ e=document.createElement("div"); e.id="bitPrint"; document.body.appendChild(e); }
+  e.className=cls; e.innerHTML=html; document.body.classList.add("pr-bit");
+  const fin=()=>{ document.body.classList.remove("pr-bit"); window.removeEventListener("afterprint",fin); };
+  window.addEventListener("afterprint",fin);
+  try{ window.print(); }catch(err){ fin(); toast("No se pudo abrir la impresión"); }
+}
+async function bitExcelIncidentes(ini,fin){
+  const todos=bitIncidentes(ini,fin,{anulados:true}).sort((a,b)=>bitIni(a)-bitIni(b)), act=todos.filter(i=>!i.anulado);
+  const wb=new ExcelJS.Workbook(), F={name:"Arial",size:10}, FB={name:"Arial",size:10,bold:true};
+  const ws=wb.addWorksheet("Incidentes");
+  const hdr=["ID","Coordinador","Fecha inicio","Hora inicio","Fecha fin","Hora fin","Estado","Áreas afectadas","Categoría (código)","Categoría","Descripción","Personas paradas","Área responsable","Ticket","Acción tomada","Impacto estimado","Horas de turno (total)","HH perdidas (total)","Horas de turno en el rango","HH perdidas en el rango","Registrado","Última edición","Motivo de anulación"];
+  ws.addRow(hdr); ws.getRow(1).font=FB; ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE8E8E8"}}; ws.getRow(1).alignment={wrapText:true,vertical:"middle"}; ws.getRow(1).height=32;
+  ws.columns=[26,16,12,10,12,10,10,34,10,30,50,10,18,12,30,30,12,12,12,12,20,20,30].map(w=>({width:w})); ws.views=[{state:"frozen",ySplit:1}]; ws.autoFilter={from:{row:1,column:1},to:{row:1,column:hdr.length}};
+  const r2=n=>Math.round(n*100)/100;
+  todos.forEach(i=>{ const x=ws.addRow([i.id,i.coord,i.fi,i.hi,i.ff||"",i.hf||"",i.anulado?"Anulado":bitAbierto(i)?"Abierto":"Cerrado",bitAreasTxt(i.areas),i.cat,(catInc(i.cat)||[])[1]||"",i.desc,+i.pers||0,i.resp||"",i.ticket||"",i.accion||"",i.impacto||"",
+      r2(bitHT(i)),r2(bitHH(i)),r2(bitHT(i,ini,fin)),r2(bitHH(i,ini,fin)),i.creado||"",i.editado||"",i.anulMotivo||""]); x.font=F; x.alignment={vertical:"top",wrapText:true}; });
+  const rs=wb.addWorksheet("Resumen"); rs.columns=[{width:34},{width:16},{width:16}];
+  const T=bitResumen(act,ini,fin); const add=(a,b,c)=>{ const x=rs.addRow([a,b,c]); x.font=F; return x; };
+  add("Rango",`${ini} al ${fin}`).getCell(1).font=FB; add("Incidentes",T.n); add("Abiertos",T.ab); add("HH perdidas",r2(T.hh)); add("Horas de turno perdidas",r2(T.ht)); add("Se excluyen los anulados de estos totales");
+  const par=(t,rows)=>{ rs.addRow([]); const h=add(t,"Incidentes","HH perdidas"); h.font=FB; rows.forEach(r=>add(r.l,r.n,r2(r.v))); };
+  par("Por categoría",bitPorClave(act,ini,fin,i=>catTxt(i.cat))); par("Por área responsable",bitPorClave(act,ini,fin,i=>i.resp||"Por definir"));
+  const buf=await wb.xlsx.writeBuffer();
+  await (downloads||browserDownloads).save({filename:`Incidentes ${ini} al ${fin}.xlsx`,data:new Blob([buf])});
+  toast("Incidentes descargados");
+}
+
+/* ----- panel del Reporte DG ----- */
+function bitPanelDG(R,W){
+  const {ini,fin}=R, list=bitIncidentes(ini,fin), T=bitResumen(list,ini,fin), ab=bitTodos().filter(bitAbierto).sort((a,b)=>bitIni(a)-bitIni(b));
+  const per=ini===fin?fDiaC(ini):`${fDiaC(ini)} al ${fDiaC(fin)}`;
+  const vacio=`Sin incidentes registrados en el periodo. Los registran los coordinadores en la pestaña Bitácora.`;
+  const abHTML=ab.length?`<ul class="bt-abl">${ab.map(i=>`<li><b>${esc(i.desc)}</b><span>${esc(bitAreasTxt(i.areas))} · desde ${bitDesde(i)} · ${fH(bitHT(i))} h de turno · ${fH(bitHH(i))} HH${i.resp?` · ${esc(i.resp)}`:""}</span></li>`).join("")}</ul>`:`<p class="empty">No hay incidentes abiertos.</p>`;
+  if(!list.length&&!ab.length) return `<section class="panel" id="repParos"><h3>Paros de producción registrados</h3><p class="ps">${per}.</p><p class="empty">${vacio}</p></section>`;
+  const pc=bitPorClave(list,ini,fin,i=>catTxt(i.cat)), nar=W<640;
+  return `<section class="panel" id="repParos"><h3>Paros de producción registrados</h3><p class="ps">${per}. Horas-hombre perdidas: personas paradas × horas de turno dentro del periodo.</p>
+    ${list.length?`<div class="bt-mini"><div><b>${T.n}</b>incidentes</div><div><b>${fH(T.hh)}</b>HH perdidas</div><div><b>${ab.length}</b>abiertos ahora</div></div>
+    <div class="grid2"><div><h4 class="bt-h4">HH perdidas por categoría</h4>${bitBarrasSVG(pc,nar?W:Math.floor((W-16)/2),"var(--s1)","HH perdidas por categoría")}${bitTablaDatos(pc,"Categoría")}</div>
+      <div><h4 class="bt-h4">Abiertos ahora</h4>${abHTML}</div></div>`
+    :`<p class="empty">${vacio}</p><div class="bt-mini"><div><b>${ab.length}</b>abiertos ahora</div></div><h4 class="bt-h4">Abiertos ahora</h4>${abHTML}`}
+    <button type="button" class="btn noprint bn-b" data-go="1">Ver la bitácora</button></section>`;
+}
+
+/* ----- eventos ----- */
+const bitOn=()=>view==="bitacora";
+$("#board").addEventListener("click",e=>{
+  if(!bitOn()) return; const b=e.target.closest("[data-bt]"); if(!b) return; const a=b.dataset.bt, id=b.dataset.id;
+  if(a==="prev"||a==="next"){ const n=bitPer==="sem"?7:1; return bitIr(isoMinus(bitFecha,a==="prev"?n:-n)); }
+  if(a==="hoy") return bitIr(hoyISO());
+  if(a==="per"){ bitPer=b.dataset.p; try{localStorage.setItem("ppx.bitPer",bitPer)}catch(x){} bitRep.manual=false; bitRep.ini=bitRep.fin=null; bitSyncBar(); bitSoloDyn(); bitSyncHerr(); return; }
+  if(READONLY&&!/^(fmt|rep)/.test(a)) return;
+  if(a==="nuevo") return bitAbrirForm(null);
+  if(a==="cancelar") return bitCerrarForm();
+  if(a==="guardar") return bitGuardarForm();
+  if(a==="areas-coord"){ const c=$("#btCoord").value; const s=new Set(bitAreasDe(c)); document.querySelectorAll('#bitForm input[name="btArea"]').forEach(x=>x.checked=s.has(x.value)); bitEd.areasTocadas=true; bitValida("areas"); bitSugerirUI(); return; }
+  if(a==="areas-none"){ document.querySelectorAll('#bitForm input[name="btArea"]').forEach(x=>x.checked=false); bitEd.areasTocadas=true; bitSugerirUI(); return; }
+  if(a==="edit"){ const i=bitTodos().find(x=>x.id===id); if(i) bitAbrirForm(i); return; }
+  if(a==="cerrar") return bnConfirmar(b,"Confirmar: cerrar ahora",()=>bitCerrarAhora(id));
+  if(a==="anul"){ bitAnul=id; bitSoloDyn(); $("#btMot")?.focus(); return; }
+  if(a==="anul-no"){ const k=bitAnul; bitAnul=null; bitSoloDyn(); $(`#board [data-bt="anul"][data-id="${k}"]`)?.focus(); return; }
+  if(a==="anul-ok") return bitAnular(id);
+  if(a==="fmt-xls"||a==="fmt-imp"){
+    const nom=$("#btFmtC").value, er=$("#btFmtE"); if(!nom){ er.textContent="Elige para qué coordinador es el formato."; er.hidden=false; $("#btFmtC").focus(); return; } er.hidden=true;
+    bitFmtCoord=nom;
+    if(a==="fmt-imp") return bitImprimir(bitHtmlFormato(nom,bitFecha),"bt-fmt");
+    b.disabled=true; return bitExcelFormato(nom,bitFecha).catch(x=>toast(x&&x.code==="declined"?"Descarga cancelada":"No se pudo generar el archivo")).finally(()=>{ b.disabled=false; }); }
+  if(a==="rep-imp"||a==="rep-xls"){
+    const i=$("#btRI").value, f=$("#btRF").value, er=$("#btRepE");
+    if(!i||!f||f<i){ er.textContent=!i||!f?"Elige las fechas del rango.":"La fecha final es anterior a la inicial. Revisa el rango."; er.hidden=false; $(!i?"#btRI":"#btRF").focus(); return; } er.hidden=true;
+    if(a==="rep-imp") return bitImprimir(bitHtmlReporte(i,f),"bt-rep");
+    b.disabled=true; return bitExcelIncidentes(i,f).catch(x=>toast(x&&x.code==="declined"?"Descarga cancelada":"No se pudo generar el archivo")).finally(()=>{ b.disabled=false; }); }
+});
+$("#board").addEventListener("change",e=>{
+  if(!bitOn()) return; const t=e.target;
+  if(t.id==="btFecha"){ if(t.value) bitIr(t.value); return; }
+  if(t.id==="btFC"){ bitFlt.coord=t.value; return bitSoloDyn(); }
+  if(t.id==="btFE"){ bitFlt.est=t.value; return bitSoloDyn(); }
+  if(t.id==="btFmtC"){ bitFmtCoord=t.value; $("#btFmtE").hidden=true; return; }
+  if(t.id==="btRI"||t.id==="btRF"){ bitRep.manual=true; bitRep.ini=$("#btRI").value; bitRep.fin=$("#btRF").value; return; }
+  if(!bitEd||!t.closest("#bitForm")) return;
+  if(t.id==="btCoord"){ if(t.value) bitRecordar(t.value);
+    if(!bitEd.areasTocadas&&!bitEd.id){ const s=new Set(bitAreasDe(t.value)); document.querySelectorAll('#bitForm input[name="btArea"]').forEach(x=>x.checked=s.has(x.value)); bitSugerirUI(); } }
+  if(t.id==="btYa"){ $("#btFinBox").hidden=!t.checked; bitValida("fin"); }
+  if(t.name==="btArea"){ bitEd.areasTocadas=true; bitValida("areas"); bitSugerirUI(); }
+  if(t.id==="btFi") bitSugerirUI();
+  if(t.dataset.v) bitValida(t.dataset.v);
+});
+$("#board").addEventListener("input",e=>{
+  if(!bitOn()) return; const t=e.target;
+  if(t.id==="btQ"){ bitFlt.q=t.value; return bitSoloDyn(); }
+  if(bitEd&&t.id==="btPers") bitEd.persTocado=true;
+});
+$("#board").addEventListener("focusout",e=>{ if(bitOn()&&bitEd&&e.target.dataset&&e.target.dataset.v&&e.target.closest("#bitForm")&&e.target.name!=="btArea") bitValida(e.target.dataset.v); });
+$("#board").addEventListener("keydown",e=>{
+  if(!bitOn()) return;
+  if(e.key==="Escape"&&bitEd){ e.preventDefault(); bitCerrarForm(); }
+  if(e.key==="Escape"&&bitAnul){ e.preventDefault(); const k=bitAnul; bitAnul=null; bitSoloDyn(); $(`#board [data-bt="anul"][data-id="${k}"]`)?.focus(); }
+  if(e.key==="Enter"&&e.target.id==="btMot"){ e.preventDefault(); bitAnular(bitAnul); } });
+// otra pestaña del mismo navegador (sin servidor) y minuto a minuto para las horas de los abiertos
+window.addEventListener("storage",e=>{ if(bitOn()&&e.key&&e.key.startsWith("pp.bit.")&&!bitEd) renderBitacora(); });
+setInterval(()=>{ if(bitOn()&&!document.hidden&&!bitAnul&&!document.activeElement?.closest?.("#bitDyn")) bitSoloDyn(); },60000);
+// desde el Reporte DG: ir a la bitácora
+$("#board").addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(g&&view==="reporte"){ view="bitacora"; store.set("pp.view",view); window.scrollTo(0,0); render(); } });
 
 /* ---------- sin datos todavía (versión de servidor recién instalada) ---------- */
 function renderVacio(){
