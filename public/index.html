@@ -487,6 +487,79 @@ header.top .rolTag{font-size:12px;color:#c9d4e3;letter-spacing:.02em;white-space
 /* ---------- bitácora de incidentes ---------- */
 body.v-bitacora .planonly,body.v-bitacora .asisonly,body.v-bitacora .dayonly,body.v-bitacora aside{display:none!important}
 body.v-bitacora .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px}
+/* ---------- mapa de máquinas (v3.2) ---------- */
+body.v-maquinas .planonly,body.v-maquinas .asisonly,body.v-maquinas .dayonly,body.v-maquinas aside{display:none!important}
+body.v-maquinas .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px}
+.mq{font-size:15px;line-height:1.45;max-width:1500px}
+.mq-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.mq-bar .seg .btn{border:0;border-right:1px solid var(--rule);border-radius:0}
+.mq-bar .seg .btn:last-child{border-right:0}
+.mq-dtxt{font-weight:600}
+.mq-dirty{margin:0;padding:10px 14px;border-radius:var(--radius);background:var(--warn-bg);color:var(--warn);font-size:14px}
+.mq-dirty .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.mq-msg{margin:0;padding:10px 14px;border-radius:var(--radius);background:var(--soft);font-size:14px}
+.mq-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.mq-kpis .tile{padding:12px 14px}.mq-kpis .val{font-size:28px}
+.mq-kpis .tile.warn .val{color:var(--warn)}.mq-kpis .tile.bad .val{color:var(--err)}
+.mq-lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.mq-map{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mq-grp{padding:16px 18px}
+.mq-zona{margin-top:12px}
+.mq-zona h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted);text-transform:none}
+.mq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.mq-m{border:1px solid var(--rule);border-radius:var(--radius);padding:8px;min-height:74px;background:var(--panel);display:flex;flex-direction:column;gap:5px;cursor:default}
+body:not(.ro) .mq-m:not(.down){cursor:pointer}
+.mq-m.ok{background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-color:color-mix(in srgb,var(--ok) 45%,var(--panel))}
+.mq-m.part{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 40%,var(--panel))}
+.mq-m.free{border-style:dashed;border-color:color-mix(in srgb,var(--warn) 55%,var(--panel))}
+.mq-m.down{background:color-mix(in srgb,var(--err) 9%,var(--panel));border-color:color-mix(in srgb,var(--err) 45%,var(--panel))}
+.mq-m.mq-over{outline:3px solid var(--per);outline-offset:1px}
+.mq-mh{display:flex;align-items:center;gap:6px}
+.mq-mh b{font-size:15px}
+.mq-mn{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mq-m .mq-chip .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+.mq-pri{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--ink);color:var(--panel)}
+.mq-req{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mq-down{font-size:13px;color:var(--err);font-weight:600}
+.mq-slot{font-size:12.5px;color:var(--warn);border:1px dashed currentColor;border-radius:5px;padding:3px 7px;text-align:center}
+.mq-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--rule);background:var(--soft);border-radius:5px;padding:3px 4px 3px 7px;font-size:12.5px;line-height:1.3;margin:0 4px 4px 0;user-select:none}
+.mq-m .mq-chip{display:flex;margin:0;background:var(--panel)}
+body:not(.ro) .mq-chip{cursor:grab}
+.mq-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.mq-chip small{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+.mq-chip.sel{outline:2px solid var(--per);background:color-mix(in srgb,var(--per) 14%,var(--panel))}
+.mq-chip.multi{border-color:var(--te);border-width:2px}
+.mq-chip.bad{border-color:var(--err);color:var(--err);border-width:2px}
+.mq-chip.np{border-style:dashed}
+.mq-chip.otra{background:color-mix(in srgb,var(--per) 8%,var(--panel))}
+.mq-x{border:0;background:transparent;color:var(--muted);font-size:16px;line-height:1;padding:0 4px;cursor:pointer;min-width:24px;min-height:24px}
+.mq-x:hover{color:var(--err)}
+.mq-pool{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:16px}
+.mq-pool.mq-over{outline:3px solid var(--per)}
+.mq-pool h4{margin:14px 0 6px;font-size:14px}
+.mq-pool h5{margin:10px 0 4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.mq-q{width:100%;margin:8px 0 6px;border:1px solid var(--rule);border-radius:6px;padding:8px 10px;background:var(--soft);color:var(--ink);font-size:14px}
+.mq-ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:4px 0;color:var(--muted)}
+.mq-hint,.mq-note{font-size:13px;color:var(--muted);margin:6px 0}
+.mq-note{background:var(--warn-bg);color:var(--warn);padding:8px 10px;border-radius:6px}
+.mq-det{margin-top:12px}.mq-det summary{cursor:pointer;font-weight:600;font-size:14px}
+.mq-aus{font-size:13px;padding:3px 0;color:var(--muted)}
+.mq-leg{font-size:12.5px;color:var(--muted);margin:0}
+.mq-rev h4{margin:14px 0 4px;font-size:14px}.mq-rev h4.e{color:var(--err)}.mq-rev h4.w{color:var(--warn)}
+.mq-list{margin:0;padding-left:20px;font-size:14px}.mq-list.e li{color:var(--err)}.mq-list.w li{color:var(--warn)}
+.mq-err{min-height:1.2em;margin:8px 0 0;color:var(--err);font-size:14px}
+.mq-tw{overflow-x:auto}
+.mq-ct{border-collapse:collapse;font-size:13.5px;min-width:1100px}
+.mq-ct th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:6px;border-bottom:1px solid var(--rule)}
+.mq-ct td{padding:4px 6px;border-bottom:1px solid var(--tilebd)}
+.mq-ct input:not([type=checkbox]),.mq-ct select{border:1px solid var(--rule);border-radius:5px;padding:5px 7px;background:var(--soft);color:var(--ink);font-size:13.5px}
+.mq-ct input:disabled{opacity:.45}
+@media (max-width:1280px){.mq-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:980px){.mq-lay{grid-template-columns:minmax(0,1fr)}.mq-pool{position:static;max-height:none}}
+@media (max-width:560px){.mq-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mq-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+#bitPrint.mq-print .mq-pt{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:6px}
+#bitPrint.mq-print .mq-pt th,#bitPrint.mq-print .mq-pt td{border:1px solid #000;padding:3px 5px;text-align:left;vertical-align:top}
+#bitPrint.mq-print p{font-size:11px;margin:2px 0}
 .bt{font-size:16px;line-height:1.5}
 .bt-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
 .bt-nav{display:flex;align-items:center;gap:8px}
@@ -630,6 +703,7 @@ body.booting>header.top,body.booting>.toolbar,body.booting>.layout{display:none!
   <button data-v="plantilla" role="tab">Plantilla y vacantes</button>
   <button data-v="reporte" role="tab">Reporte DG</button>
   <button data-v="bitacora" role="tab">Bitácora</button>
+  <button data-v="maquinas" role="tab">Máquinas</button>
   <button data-v="comite" role="tab" id="tabComite">Comité de bono</button>
 </div>
 
@@ -863,10 +937,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.1";
-const APP_FECHA = "2026-12-01";
+const APP_VERSION = "3.2";
+const APP_FECHA = "2026-12-03";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.2","2026-12-03","Nueva pestaña Máquinas: mapa de Habilitado 1 y 2 para asignar el personal a cada máquina en el turno de día (07:00 a 19:00) o de noche (19:00 a 07:00). El personal disponible sale del Plan del día (el horario de noche lo define) y la Asistencia (quien tiene falta, incapacidad, vacación o permiso no se puede asignar). Se arrastra la ficha a la máquina o se toca la ficha y luego la máquina; una persona puede cubrir dos máquinas y queda marcada. Indicadores de máquinas activas, cubiertas, personas que faltan, prioritarias sin cubrir y personal sin asignar. Catálogo de máquinas editable (personas requeridas, caída con motivo y fecha, prioritaria). Revisión antes de guardar con errores que bloquean y avisos, copiar la asignación de otro día e impresión del turno."],
   ["3.1","2026-12-01","Bitácora de incidentes: los coordinadores registran lo que para la producción (falta de material, gas o servicios, fallas de equipo o montacargas, calidad, ingeniería, programación, personal, seguridad) con hora de inicio y fin, áreas, personas paradas, área responsable y ticket. La app calcula las horas-hombre perdidas dentro del turno; los incidentes abiertos siguen apareciendo hasta que se cierran. Formato del día para descargar en Excel o imprimir, con fecha, áreas del coordinador e incidentes abiertos precargados. Reporte para la junta con Pareto por causa y área responsable. El Reporte DG muestra los paros del periodo."],
   ["3.0","2026-11-30","Comité de bono (solo el dueño): lista semanal de todo el personal por área con faltas injustificadas y retardos de la semana precargados (se pueden justificar), vetos con motivos de opción múltiple, Otra, quién lo propone y evidencia, decisión calculada (recibe o no recibe), aviso de bono trimestral perdido, apoyo extraordinario, lista impresa para la sesión, cierre de semana y descarga para RH en Excel o PDF solo con quienes no reciben. Acceso de dueño con contraseña propia: el servidor no entrega los datos del comité a captura ni a consulta, y el encabezado muestra con qué acceso entraste. Mover de área: campo Hasta para movimientos por un periodo, Deshacer al arrastrar, áreas vacías como destino y Enter confirma. Plantilla cuenta a los movidos en su área de RH (prestados). Búsqueda con contador. Encabezado en una fila y barra más compacta en celular. Tildes en nombres de área. Configuración: limpieza de checadas viejas del reloj y mejor accesibilidad. Reloj: usa el horario del plan para distinguir turno de día y nocturno. Importador: conserva la fecha de ingreso si RH la manda ilegible y quita posibles bajas al pasar a IPP."],
   ["2.9","2026-11-25","Correcciones de la auditoría completa. Plan del día: botones ‹ Hoy › para cambiar de día y regresar a hoy, con aviso de día pasado o futuro; abrir un día ya no cambia su horario; copiar un plan pide confirmar; Completar con tiempo extra no toca Permuta; quien aún no ingresa no se puede marcar ni entra al folio; un horario en uso no se puede quitar y editar sus horas no cambia folios pasados; folio sin número no se descarga; el total de personas del folio ya no repite áreas; la app ya no abre en el día de mañana después de las 6 de la tarde. Mover de área: Regresar funciona con cualquier fecha; los movimientos con fecha futura se ven en el diálogo y en Plantilla y se pueden cancelar; un movimiento nuevo reemplaza a los posteriores; la marca ↔ tiene color propio. Asistencia: Toda el área solo marca a programados; las faltas de bajas se siguen contando en días pasados; el Excel incluye todos los días con columna Captura; pegar nóminas ignora fechas y horas. Reloj: el orden de carga con RH ya no importa; días con pocas checadas no sugieren faltas; textos más claros. Archivo de RH más viejo que la base: aviso y confirmación. Reporte DG: una sola definición de ausentismo (sin vacaciones). Netlify: dos capturas a la vez ya no borran días; Salir borra los datos del navegador; mensajes de error y sesión más claros; consulta no puede editar el folio."],
@@ -967,7 +1042,7 @@ let byNom = {};
 let fecha = store.get("pp.lastDate", hoyISO());
 let plan;             // {assign:{nom:{m,h}}, folio, semana, rutas, costoRuta, comedor}
 let brushM = "TE", brushH = null;
-let view = store.get("pp.view", READONLY?"reporte":"plan"); if(!["plan","asis","plantilla","reporte","bitacora","comite"].includes(view)||(view==="comite"&&!esDueno())) view="plan";
+let view = store.get("pp.view", READONLY?"reporte":"plan"); if(!["plan","asis","plantilla","reporte","bitacora","maquinas","comite"].includes(view)||(view==="comite"&&!esDueno())) view="plan";
 let brushA = "F";
 let lblMode = store.get("pp.lbl","nombre");
 let vacs = store.get("pp.vac",null);
@@ -1234,7 +1309,7 @@ function commit(){autoInclude();savePlan();render()}
 
 /* ---------- render ---------- */
 function renderViews(){
-  document.body.classList.remove("v-plan","v-asis","v-plantilla","v-reporte","v-bitacora","v-comite"); document.body.classList.add("v-"+view);
+  document.body.classList.remove("v-plan","v-asis","v-plantilla","v-reporte","v-bitacora","v-maquinas","v-comite"); document.body.classList.add("v-"+view);
   document.body.classList.toggle("ro",READONLY); document.body.classList.toggle("srv",!!SRV);
   document.querySelectorAll("#views button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===view);b.setAttribute("aria-selected",b.dataset.v===view)});
 }
@@ -1511,6 +1586,7 @@ function render(){
   if(!people.length&&!ipp.length){ renderVacio(); return; }
   if(view==="reporte"){ renderReporte(); return; }
   if(view==="bitacora"){ renderBitacora(); return; }
+  if(view==="maquinas"){ renderMaquinas(true); return; }
   if(view==="comite"){ renderComite(); return; }
   if(view==="plantilla"){ renderPlantilla(); return; }
   renderHeader();renderToolbar();renderBoard();
@@ -3636,6 +3712,353 @@ window.addEventListener("storage",e=>{ if(bitOn()&&e.key&&e.key.startsWith("pp.b
 setInterval(()=>{ if(bitOn()&&!document.hidden&&!bitAnul&&!document.activeElement?.closest?.("#bitDyn")) bitSoloDyn(); },60000);
 // desde el Reporte DG: ir a la bitácora
 $("#board").addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(g&&view==="reporte"){ view="bitacora"; store.set("pp.view",view); window.scrollTo(0,0); render(); } });
+
+
+/* ---------- Mapa de máquinas: personal por máquina y turno en Habilitado 1 y 2 (v3.2) ---------- */
+// Claves: pp.maq.cat (catálogo), pp.maq.AAAA-MM-DD ({D:{idMáquina:[nóminas]},N:{...},at,por}), pp.maq.dates (días guardados).
+// El personal de cada turno sale del Plan del día (horario que empieza a las 15:00 o después = noche) y de la Asistencia.
+const MQ_HAB=new Set(["CORTE LASER","CORTE CIZALLAS","DOBLEZ","CORTE SEGUETAS","MAQUINADOS"]);
+const MQ_TURNOS={D:"Día",N:"Noche"};
+const MQ_GRUPOS=["Habilitado 1","Habilitado 2"];
+// catálogo inicial tomado del plano de piso (diciembre 2026); se edita en la app
+const MQ_BASE=[
+  ["SG2","Segueta 2","Habilitado 1","Seguetas"],["SG4","Segueta 4","Habilitado 1","Seguetas"],["SG5","Segueta 5","Habilitado 1","Seguetas"],
+  ["SG6","Segueta 6","Habilitado 1","Seguetas"],["SG7","Segueta 7","Habilitado 1","Seguetas"],
+  ["ST25","Torno CNC 11 (ST-25)","Habilitado 1","Tornos CNC"],["CNC4","Torno CNC 4","Habilitado 1","Tornos CNC"],["CNC5","Torno CNC 5","Habilitado 1","Tornos CNC"],
+  ["CNC6","Torno CNC 6","Habilitado 1","Tornos CNC"],["CNC7","Torno CNC 7","Habilitado 1","Tornos CNC"],["CNC8","Torno CNC 8","Habilitado 1","Tornos CNC"],
+  ["CNC9","CNC 9 (DMG Mori)","Habilitado 1","Tornos CNC","caida","Sin repetibilidad; cotización de DMG Mori en proceso","2026-08-12"],
+  ["OKUMA","CNC 10 (Okuma)","Habilitado 1","Tornos CNC","caida","En cotización con proveedor","2025-01-19"],
+  ["CNCCH","Torno chino","Habilitado 1","Tornos CNC"],
+  ["CNV3","Convencional 3","Habilitado 1","Convencionales"],["CNV4","Convencional 4","Habilitado 1","Convencionales"],["CNV5","Convencional 5","Habilitado 1","Convencionales"],
+  ["CNV6","Convencional 6","Habilitado 1","Convencionales"],["CNV7","Convencional 7","Habilitado 1","Convencionales"],
+  ["CMQ2","Centro de maquinado 2","Habilitado 1","Centros de maquinado"],["CMQ3","Centro de maquinado 3","Habilitado 1","Centros de maquinado"],["CMQ4","Centro de maquinado 4","Habilitado 1","Centros de maquinado"],
+  ["TLD12","Taladro 12","Habilitado 1","Taladros, fresas y machuelo"],["TLD2","Taladro 2","Habilitado 1","Taladros, fresas y machuelo"],
+  ["TRAD","Taladro radial","Habilitado 1","Taladros, fresas y machuelo","caida","Fecha de falla sin registrar",""],
+  ["FRES2","Fresadora 2","Habilitado 1","Taladros, fresas y machuelo"],["FRES3","Fresadora 3","Habilitado 1","Taladros, fresas y machuelo"],
+  ["FRES4","Fresadora 4","Habilitado 1","Taladros, fresas y machuelo"],["MACH","Machueleador","Habilitado 1","Taladros, fresas y machuelo"],
+  ["LAS2","Láser Amada 2","Habilitado 2","Corte láser y plasma"],["LAS3","Láser Amada 3","Habilitado 2","Corte láser y plasma"],
+  ["BYS","Bystronic","Habilitado 2","Corte láser y plasma"],["PLASMA","Corte plasma","Habilitado 2","Corte láser y plasma","caida","Fecha de falla sin registrar",""],
+  ["CZL3","Cizalla 3","Habilitado 2","Cizallas"],["CZL4","Cizalla 4","Habilitado 2","Cizallas"],
+  ["PZN1","Punzonadora 1","Habilitado 2","Punzonado y troquel"],["PZN2","Punzonadora 2","Habilitado 2","Punzonado y troquel"],["TROQ","Troqueladora","Habilitado 2","Punzonado y troquel"],
+  ["DBL1","Dobladora 1","Habilitado 2","Doblez"],["DBL3","Dobladora 3","Habilitado 2","Doblez"],["DBL7","Dobladora 7","Habilitado 2","Doblez"],["DBL8","Dobladora 8","Habilitado 2","Doblez"]
+];
+const mqCatBase=()=>MQ_BASE.map(([cod,nombre,grupo,zona,estado="ok",motivo="",desde=""])=>({id:cod,cod,nombre,grupo,zona,req:1,estado,motivo,desde,prio:false}));
+function mqCat(){ const c=store.get("pp.maq.cat",null); return Array.isArray(c)?c:mqCatBase(); }
+// días con asignación guardada: se leen de las claves (no de un índice que dos capturas podrían pisar)
+function mqDiasGuardados(){ const r=/^pp\.maq\.(\d{4}-\d{2}-\d{2})$/, out=[]; try{ Object.keys(localStorage).forEach(k=>{ const m=r.exec(k); if(m) out.push(m[1]); }); }catch(e){} return out.sort(); }
+// solo cuentan para cubrir una máquina quienes siguen en la plantilla y no tienen ausencia ese día
+const mqPresentes=(ns,A)=>(ns||[]).filter(n=>byNom[n]&&!(A[n]&&ASIS[A[n]]));
+let mqFecha=null, mqTurno="D", mqSel=null, mqDrafts={}, mqQ="", mqTodos=false, mqOtras=false, mqRev=false, mqCatEd=null, mqCatRev=false, mqMsg="";
+
+const mqVacio=()=>({D:{},N:{}});
+function mqSaved(d){ const s=store.get("pp.maq."+d,null); return {D:Object.assign({},s&&s.D),N:Object.assign({},s&&s.N)}; }
+function mqDia(d){ return mqDrafts[d]||mqSaved(d); }
+// forma estable para comparar: sin máquinas vacías, claves y nóminas ordenadas
+function mqCanon(x){ const o={}; ["D","N"].forEach(t=>{ o[t]={}; Object.keys(x[t]||{}).sort().forEach(id=>{ const l=[...new Set(x[t][id]||[])].sort(); if(l.length) o[t][id]=l; }); }); return JSON.stringify(o); }
+const mqDirty=d=>!!mqDrafts[d]&&mqCanon(mqDrafts[d])!==mqCanon(mqSaved(d));
+const mqDiasSucios=()=>Object.keys(mqDrafts).filter(mqDirty).sort();
+const mqAtGuardado=d=>{ const s=store.get("pp.maq."+d,null); return s&&s.at||null; };
+function mqEditar(){ const d=mqFecha; if(!mqDrafts[d]){ mqDrafts[d]=JSON.parse(JSON.stringify(mqSaved(d))); mqDrafts[d]._base=mqAtGuardado(d); }
+  // las máquinas que se quitaron del catálogo no se pueden ver ni quitar en el mapa: se limpian del borrador
+  const ids=new Set(mqCat().map(m=>m.id)); ["D","N"].forEach(t=>Object.keys(mqDrafts[d][t]||{}).forEach(id=>{ if(!ids.has(id)) delete mqDrafts[d][t][id]; }));
+  return mqDrafts[d]; }
+const mqFechaTxt=d=>`${DS3[new Date(d+"T12:00").getDay()]} ${diaMes(d)}`;
+
+// turno de una persona en el Plan del día: el horario que empieza a las 15:00 o después es de noche
+function mqHorNoche(pl,h){ const x=(pl&&pl.hor&&pl.hor[h])||horById(h); const m=x&&String(x.label||"").match(/(\d{1,2}):(\d{2})/); return !!m&&(+m[1])>=15; }
+function mqPersonal(d,t){
+  const pl=store.get("pp.plan."+d,null), pr=progDe(d,pl), A=store.get("pp.asis."+d,{});
+  const turnoDe=n=>{ if(!pr.conPlan) return "D"; const a=pl.assign[n]; return a&&a.m!=="OFF"&&a.h&&mqHorNoche(pl,a.h)?"N":"D"; };
+  const areaK=p=>areaEn(p.nom,d)||p.areaRH;
+  const prog=new Set([...pr.set].filter(n=>turnoDe(n)===t));
+  const cand=new Set(prog);
+  if(mqTodos||mqOtras) people.forEach(p=>{ if(altaDe[p.nom]&&altaDe[p.nom]>d) return; if(pr.conPlan&&pl.assign[p.nom]&&pl.assign[p.nom].m==="OFF") return; if(pr.set.has(p.nom)&&turnoDe(p.nom)!==t) return;
+    const hab=MQ_HAB.has(areaK(p)); if((hab&&mqTodos)||(!hab&&mqOtras)) cand.add(p.nom); });
+  const disp=[], aus=[];
+  cand.forEach(n=>{ const p=personaEn(n,d); if(!p||p.baja) return; const k=areaK(p), hab=MQ_HAB.has(k);
+    if(!hab&&!mqOtras) return;
+    const r={p,area:k,hab,prog:prog.has(n)};
+    if(A[n]&&ASIS[A[n]]) aus.push(Object.assign(r,{cod:A[n]})); else disp.push(r); });
+  const ord=(a,b)=>(a.hab===b.hab?0:a.hab?-1:1)||a.area.localeCompare(b.area)||a.p.nombre.localeCompare(b.p.nombre);
+  return {disp:disp.sort(ord),aus:aus.sort(ord),conPlan:pr.conPlan,turnoDe,A};
+}
+// revisión de un día: errores que bloquean y avisos
+function mqRevisar(d){
+  const cat=mqCat(), byId=Object.fromEntries(cat.map(m=>[m.id,m])), dia=mqDia(d), err=[], av=[];
+  const pl=store.get("pp.plan."+d,null), pr=progDe(d,pl), A=store.get("pp.asis."+d,{});
+  const turnoDe=n=>{ if(!pr.conPlan) return "D"; const a=pl.assign[n]; return a&&a.m!=="OFF"&&a.h&&mqHorNoche(pl,a.h)?"N":"D"; };
+  const enTurno={D:{},N:{}};
+  ["D","N"].forEach(t=>Object.entries(dia[t]||{}).forEach(([id,ns])=>(ns||[]).forEach(n=>{ (enTurno[t][n]||=[]).push(id); })));
+  ["D","N"].forEach(t=>{
+    const T=MQ_TURNOS[t].toLowerCase();
+    Object.entries(enTurno[t]).forEach(([n,ids])=>{
+      const p=personaEn(n,d), nm=p?p.nombre:n, cods=ids.map(id=>byId[id]?byId[id].cod:id).join(", ");
+      if(!byNom[n]) err.push(`${nm} (${n}) ya no está en la plantilla y está en ${cods}, turno de ${T}.`);
+      if(A[n]&&ASIS[A[n]]) err.push(`${nm} tiene ${ASIS[A[n]].toLowerCase()} este día y está en ${cods}, turno de ${T}.`);
+      ids.forEach(id=>{ const m=byId[id]; if(!m) err.push(`${nm} está en ${id}, que ya no existe en el catálogo (turno de ${T}).`); else if(m.estado==="caida") err.push(`${m.cod} está caída y tiene asignado a ${nm} (turno de ${T}).`); });
+      if(t==="D"&&enTurno.N[n]) err.push(`${nm} está en los dos turnos (día: ${cods}; noche: ${enTurno.N[n].map(id=>byId[id]?byId[id].cod:id).join(", ")}).`);
+      if(ids.length>1) av.push(`${nm} está en ${ids.length} máquinas en el turno de ${T}: ${cods}.`);
+      if(byNom[n]&&!(pr.set.has(n)&&turnoDe(n)===t)) av.push(`${nm} no está programado en el turno de ${T} en el Plan del día.`);
+      const k=p?(areaEn(n,d)||p.areaRH):""; if(p&&!MQ_HAB.has(k)) av.push(`${nm} es de ${areaTtl(k)}, no de Habilitado.`);
+    });
+    const faltan=cat.filter(m=>m.estado!=="caida").map(m=>({m,f:Math.max(0,(+m.req||1)-mqPresentes((dia[t]||{})[m.id],A).length)})).filter(x=>x.f>0);
+    const pri=faltan.filter(x=>x.m.prio);
+    if(pri.length) av.push(`Turno de ${T}: ${pri.length} ${pri.length===1?"máquina prioritaria sin cubrir":"máquinas prioritarias sin cubrir"} (${pri.map(x=>x.m.cod).join(", ")}).`);
+    if(faltan.length) av.push(`Turno de ${T}: faltan ${faltan.reduce((s,x)=>s+x.f,0)} ${faltan.reduce((s,x)=>s+x.f,0)===1?"persona":"personas"} para cubrir ${faltan.length} ${faltan.length===1?"máquina activa":"máquinas activas"}.`);
+  });
+  if(mqDrafts[d]&&mqDrafts[d]._base!==mqAtGuardado(d)) av.unshift("Este día se guardó desde otro equipo después de que empezaste a editar. Si guardas, reemplazas lo que se guardó allá.");
+  return {err,av};
+}
+function mqCambios(d){
+  const cat=mqCat(), byId=Object.fromEntries(cat.map(m=>[m.id,m])), a=mqSaved(d), b=mqDia(d), out=[];
+  const nm=n=>{ const p=personaEn(n,d); return p?p.nombre:n; };
+  ["D","N"].forEach(t=>{ const ids=new Set([...Object.keys(a[t]||{}),...Object.keys(b[t]||{})]);
+    ids.forEach(id=>{ const x=new Set((a[t]||{})[id]||[]), y=new Set((b[t]||{})[id]||[]), c=byId[id]?byId[id].cod:id;
+      y.forEach(n=>{ if(!x.has(n)) out.push({t,txt:`${c}: entra ${nm(n)}`}); });
+      x.forEach(n=>{ if(!y.has(n)) out.push({t,txt:`${c}: sale ${nm(n)}`}); }); }); });
+  return out;
+}
+const mqOn=()=>view==="maquinas";
+const mqNombre=p=>esc(p.nombre);
+function mqChip(n,d,from,extra){
+  const p=personaEn(n,d), sel=mqSel&&mqSel.nom===n&&(mqSel.from||"")===(from||"");
+  return `<span class="mq-chip${sel?" sel":""}${extra?" "+extra:""}" ${READONLY?"":`draggable="true" tabindex="0" role="button"`} data-mqn="${esc(n)}" data-from="${esc(from||"")}" title="${esc((p?p.nombre:n)+" · "+n+(p&&p.puesto?" · "+p.puesto:""))}"><span class="nm">${p?mqNombre(p):esc(n)}</span><small>${esc(n)}</small>${from&&!READONLY?`<button type="button" class="mq-x" data-mqx="${esc(n)}" data-from="${esc(from)}" aria-label="Quitar a ${esc(p?p.nombre:n)} de la máquina">×</button>`:""}</span>`;
+}
+function mqTile(m,d,t,cuenta,P){
+  const ns=((mqDia(d)[t]||{})[m.id])||[], req=Math.max(1,+m.req||1), caida=m.estado==="caida";
+  const pres=mqPresentes(ns,P.A).length, cub=pres>=req;
+  const cls=caida?"down":cub?"ok":pres?"part":"free";
+  const ausente=new Set(P.aus.map(r=>r.p.nom));
+  const chips=ns.map(n=>mqChip(n,d,m.id,[(cuenta[n]||0)>1?"multi":"",caida||ausente.has(n)||!byNom[n]?"bad":""].filter(Boolean).join(" "))).join("");
+  const vac=caida?"":Array.from({length:Math.max(0,req-pres)},()=>`<span class="mq-slot">Sin operador</span>`).join("");
+  const dias=caida&&m.desde?Math.max(0,Math.round((new Date(d+"T12:00")-new Date(m.desde+"T12:00"))/864e5)):null;
+  return `<div class="mq-m ${cls}" data-mqm="${esc(m.id)}" ${!caida&&!READONLY?`tabindex="0" role="button" aria-label="${esc(m.cod+" · "+(cub?"cubierta":"sin cubrir")+(mqSel?" · asignar aquí":""))}"`:""} title="${esc(m.nombre+(caida&&m.motivo?" · "+m.motivo:""))}">
+    <div class="mq-mh"><b>${esc(m.cod)}</b>${m.nombre&&norm(m.nombre)!==norm(m.cod)?`<span class="mq-mn">${esc(m.nombre)}</span>`:""}${m.prio?`<span class="mq-pri" title="Prioritaria">Prioritaria</span>`:""}${req>1?`<span class="mq-req">${pres}/${req}</span>`:""}</div>
+    ${caida?`<div class="mq-down">Caída${dias!=null?` · ${dias} ${dias===1?"día":"días"}`:""}${ns.length?" · quita al personal":""}</div>${chips}`:chips+vac}</div>`;
+}
+function mqKpis(d,t,P){
+  const cat=mqCat(), dia=mqDia(d)[t]||{}, act=cat.filter(m=>m.estado!=="caida"), pr=m=>mqPresentes(dia[m.id],P.A).length;
+  const cub=act.filter(m=>pr(m)>=Math.max(1,+m.req||1)).length;
+  const faltan=act.reduce((s,m)=>s+Math.max(0,Math.max(1,+m.req||1)-pr(m)),0);
+  const pri=act.filter(m=>m.prio), priSin=pri.filter(m=>pr(m)<Math.max(1,+m.req||1)).length;
+  const cuenta={}; Object.values(dia).forEach(ns=>(ns||[]).forEach(n=>{ cuenta[n]=(cuenta[n]||0)+1; }));
+  const libres=P.disp.filter(r=>r.prog&&r.hab&&!cuenta[r.p.nom]).length, multi=Object.values(cuenta).filter(v=>v>1).length;
+  const k=(lbl,val,sub,cls)=>`<div class="tile${cls?" "+cls:""}"><span class="lbl">${lbl}</span><span class="val">${val}</span>${sub?`<span class="sub">${sub}</span>`:""}</div>`;
+  return `<div class="mq-kpis">${k("Máquinas activas",act.length,`${cat.length-act.length} ${cat.length-act.length===1?"caída":"caídas"}`)}${k("Cubiertas",cub,`de ${act.length}`)}${k("Personas que faltan",faltan,"para cubrir todas las activas",faltan?"warn":"")}${k("Prioritarias sin cubrir",pri.length?priSin:"–",pri.length?`de ${pri.length}`:"márcalas en el catálogo",priSin?"bad":"")}${k("Personal sin asignar",libres,`programado en Habilitado · ${P.aus.length} ${P.aus.length===1?"ausente":"ausentes"}`)}${k("En 2 o más máquinas",multi,"")}</div>`;
+}
+function mqPool(d,t,P,cuenta){
+  const q=norm(mqQ), f=r=>!q||norm(r.p.nombre).includes(q)||r.p.nom.includes(q)||norm(r.p.puesto).includes(q);
+  const libres=P.disp.filter(r=>!cuenta[r.p.nom]&&f(r)), asig=P.disp.filter(r=>cuenta[r.p.nom]&&f(r));
+  const grupo=list=>{ const g={}; list.forEach(r=>{ (g[r.area]||=[]).push(r); }); return Object.entries(g).map(([a,rs])=>`<div class="mq-pg"><h5>${esc(areaTtl(a))} <small>${rs.length}</small></h5>${rs.map(r=>mqChip(r.p.nom,d,"",[r.prog?"":"np",r.hab?"":"otra"].filter(Boolean).join(" "))).join("")}</div>`).join(""); };
+  return `<div class="mq-pool panel" data-mqpool="1" role="complementary" aria-label="Personal del turno">
+    <h3>Personal · turno de ${MQ_TURNOS[t].toLowerCase()}</h3>
+    ${P.conPlan?"":`<p class="mq-note">Este día no tiene Plan del día: todos aparecen en el turno de día. El turno de noche se toma de quien tenga el horario 19:00 a 07:00 en el Plan del día.</p>`}
+    <input type="search" class="mq-q" id="mqQ" placeholder="Buscar nombre, nómina o puesto" value="${esc(mqQ)}" aria-label="Buscar personal">
+    <label class="mq-ck"><input type="checkbox" id="mqTodos" ${mqTodos?"checked":""}> Todo Habilitado, aunque no esté programado en este turno</label>
+    <label class="mq-ck"><input type="checkbox" id="mqOtras" ${mqOtras?"checked":""}> Incluir personal de otras áreas</label>
+    ${READONLY?"":`<p class="mq-hint">Arrastra una ficha a una máquina, o tócala y luego toca la máquina. Para quitar, usa la × o arrastra la ficha aquí.</p>`}
+    <h4>Sin asignar <small>${libres.length}</small></h4>${libres.length?grupo(libres):`<p class="mq-hint">${P.disp.length?"Todo el personal disponible ya tiene máquina.":"No hay personal programado en este turno."}</p>`}
+    ${asig.length?`<details class="mq-det"><summary>Ya asignados <small>${asig.length}</small></summary><p class="mq-hint">Arrástralos a otra máquina para que cubran dos.</p>${grupo(asig)}</details>`:""}
+    ${P.aus.length?`<details class="mq-det"><summary>Ausentes <small>${P.aus.length}</small></summary>${P.aus.map(r=>`<div class="mq-aus">${esc(r.p.nombre)} <small>${esc(r.p.nom)} · ${esc(ASIS[r.cod])}</small></div>`).join("")}</details>`:""}
+  </div>`;
+}
+function mqRevHTML(d){
+  const ch=mqCambios(d), {err,av}=mqRevisar(d);
+  const lst=(a,cls)=>a.length?`<ul class="mq-list ${cls}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+  return `<section class="panel mq-rev" id="mqRev" aria-labelledby="mqRevT"><h3 id="mqRevT">Revisa antes de guardar · ${esc(mqFechaTxt(d))}</h3>
+    ${ch.length?["D","N"].map(t=>{ const c=ch.filter(x=>x.t===t); return c.length?`<h4>Turno de ${MQ_TURNOS[t].toLowerCase()} · ${c.length} ${c.length===1?"cambio":"cambios"}</h4>${lst(c.map(x=>x.txt),"")}`:""; }).join(""):`<p class="ps">No hay cambios contra lo guardado.</p>`}
+    ${err.length?`<h4 class="e">Errores · hay que corregirlos para guardar</h4>${lst(err,"e")}`:""}
+    ${av.length?`<h4 class="w">Avisos · se puede guardar</h4>${lst(av,"w")}`:""}
+    <p class="mq-err" id="mqSaveErr" role="alert"></p>
+    <div class="addrow"><button type="button" class="btn primary" id="mqSave" data-mq="save">Guardar</button><button type="button" class="btn" data-mq="revno">Seguir editando</button></div></section>`;
+}
+function mqCatHTML(){
+  const ed=mqCatEd, zonas=[...new Set(ed.map(m=>m.zona).filter(Boolean))].sort();
+  const fila=(m,i)=>`<tr data-i="${i}">
+    <td><input class="mq-in" data-f="cod" value="${esc(m.cod)}" aria-label="Clave" maxlength="12" style="width:84px"></td>
+    <td><input class="mq-in" data-f="nombre" value="${esc(m.nombre)}" aria-label="Nombre" style="width:170px"></td>
+    <td><select class="mq-in" data-f="grupo" aria-label="Grupo">${MQ_GRUPOS.map(g=>`<option ${g===m.grupo?"selected":""}>${g}</option>`).join("")}</select></td>
+    <td><input class="mq-in" data-f="zona" value="${esc(m.zona)}" list="mqZonas" aria-label="Zona" style="width:170px"></td>
+    <td><input class="mq-in" data-f="req" type="number" min="1" max="5" step="1" value="${esc(m.req)}" aria-label="Personas requeridas" style="width:60px"></td>
+    <td><select class="mq-in" data-f="estado" aria-label="Estado"><option value="ok" ${m.estado!=="caida"?"selected":""}>Operando</option><option value="caida" ${m.estado==="caida"?"selected":""}>Caída</option></select></td>
+    <td><input class="mq-in" data-f="motivo" value="${esc(m.motivo||"")}" aria-label="Motivo de la falla" style="width:190px" ${m.estado==="caida"?"":"disabled"}></td>
+    <td><input class="mq-in" data-f="desde" type="date" value="${esc(m.desde||"")}" aria-label="Caída desde" ${m.estado==="caida"?"":"disabled"}></td>
+    <td style="text-align:center"><input class="mq-in" data-f="prio" type="checkbox" ${m.prio?"checked":""} aria-label="Prioritaria"></td>
+    <td><button type="button" class="btn small" data-mq="catdel" data-i="${i}">Quitar</button></td></tr>`;
+  const {err,av,ch}=mqCatRevisar();
+  const lst=(a,cls)=>a.length?`<ul class="mq-list ${cls}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+  return `<section class="panel mq-cat" id="mqCat" aria-labelledby="mqCatT"><h3 id="mqCatT">Catálogo de máquinas</h3>
+    <p class="ps">Lo que cambies aquí aplica a todos los días. Personas requeridas: cuántos operadores necesita la máquina por turno. Prioritaria: la que se cubre primero (la restricción del periodo).</p>
+    <datalist id="mqZonas">${zonas.map(z=>`<option value="${esc(z)}">`).join("")}</datalist>
+    <div class="mq-tw"><table class="mq-ct"><thead><tr><th>Clave</th><th>Nombre</th><th>Grupo</th><th>Zona</th><th>Personas</th><th>Estado</th><th>Motivo</th><th>Caída desde</th><th>Prioritaria</th><th></th></tr></thead><tbody>${ed.map(fila).join("")}</tbody></table></div>
+    <div class="addrow"><button type="button" class="btn" data-mq="catadd">Agregar máquina</button></div>
+    ${mqCatRev?`<div class="mq-rev"><h4>Revisa antes de guardar el catálogo</h4>${ch.length?lst(ch,""):`<p class="ps">No hay cambios contra lo guardado.</p>`}${err.length?`<h4 class="e">Errores · hay que corregirlos para guardar</h4>${lst(err,"e")}`:""}${av.length?`<h4 class="w">Avisos · se puede guardar</h4>${lst(av,"w")}`:""}</div>`:""}
+    <p class="mq-err" id="mqCatErr" role="alert"></p>
+    <div class="addrow">${mqCatRev?`<button type="button" class="btn primary" id="mqCatSave" data-mq="catsave">Guardar catálogo</button><button type="button" class="btn" data-mq="catrevno">Seguir editando</button>`:`<button type="button" class="btn primary" data-mq="catrev">Revisar y guardar</button>`}<button type="button" class="btn" data-mq="catcancel">Cerrar sin guardar</button></div></section>`;
+}
+function mqCatRevisar(){
+  const ed=mqCatEd||[], err=[], av=[], ch=[], old=mqCat(), byOld=Object.fromEntries(old.map(m=>[m.id,m]));
+  const vistos={};
+  ed.forEach((m,i)=>{ const c=String(m.cod||"").trim(), r=`Renglón ${i+1}`;
+    if(!c) err.push(`${r}: falta la clave.`); else { const k=norm(c); if(vistos[k]) err.push(`La clave ${c} está repetida.`); vistos[k]=1; }
+    if(!String(m.zona||"").trim()) err.push(`${r} (${c||"sin clave"}): falta la zona.`);
+    const q=Number(m.req); if(!Number.isInteger(q)||q<1||q>5) err.push(`${c||r}: personas requeridas debe ser un número entero de 1 a 5.`);
+    if(m.estado==="caida"&&!String(m.motivo||"").trim()) av.push(`${c||r} está caída sin motivo.`);
+    if(m.estado==="caida"&&!m.desde) av.push(`${c||r} está caída sin fecha de falla: no se puede contar cuántos días lleva.`);
+    if(m.desde&&m.desde>hoyISO()) err.push(`${c||r}: la fecha de falla ${m.desde} es posterior a hoy.`);
+    const o=byOld[m.id];
+    if(!o) ch.push(`Nueva: ${c}`); else { const dif=["cod","nombre","grupo","zona","req","estado","motivo","desde","prio"].filter(f=>String(o[f]??"")!==String(m[f]??"")); if(dif.length) ch.push(`${o.cod}: cambia ${dif.map(f=>({cod:"clave",nombre:"nombre",grupo:"grupo",zona:"zona",req:"personas",estado:"estado",motivo:"motivo",desde:"fecha de falla",prio:"prioridad"})[f]).join(", ")}`); }
+  });
+  const ids=new Set(ed.map(m=>m.id));
+  old.forEach(o=>{ if(!ids.has(o.id)){ ch.push(`Se quita: ${o.cod}`); const usada=mqDiasGuardados().filter(d=>d>=hoyISO()).some(d=>{ const s=mqSaved(d); return (s.D[o.id]||[]).length||(s.N[o.id]||[]).length; }); if(usada) av.push(`${o.cod} tiene personal asignado hoy o en días futuros; esas asignaciones van a marcar error hasta que las cambies.`); } });
+  return {err,av,ch};
+}
+function mqBarHTML(d){
+  const dates=mqDiasGuardados().filter(x=>x!==d).reverse().slice(0,30), suc=mqDiasSucios(), dirty=mqDirty(d);
+  return `<div class="mq-bar noprint">
+    <div class="seg" role="group" aria-label="Día"><button type="button" class="btn" data-mq="prev" aria-label="Día anterior">‹</button><button type="button" class="btn" data-mq="hoy" ${d===hoyISO()?"disabled":""}>Hoy</button><button type="button" class="btn" data-mq="next" aria-label="Día siguiente">›</button></div>
+    <input type="date" class="btn" id="mqFecha" value="${esc(d)}" aria-label="Fecha">
+    <span class="mq-dtxt">${esc(mqFechaTxt(d))}${d<hoyISO()?" · pasado":d>hoyISO()?" · futuro":""}</span>
+    <div class="seg mq-turno" role="group" aria-label="Turno">${Object.entries(MQ_TURNOS).map(([k,v])=>`<button type="button" data-mq="turno" data-t="${k}" aria-pressed="${mqTurno===k}">${v} · ${k==="D"?"07:00 a 19:00":"19:00 a 07:00"}</button>`).join("")}</div>
+    <div class="spacer"></div>
+    ${READONLY?"":`<select class="btn small" id="mqCopy" aria-label="Copiar asignación de otro día"><option value="">Copiar de…</option>${dates.map(x=>`<option value="${esc(x)}">${esc(mqFechaTxt(x))}</option>`).join("")}</select>
+    <button type="button" class="btn" data-mq="cat">Catálogo de máquinas</button>`}
+    <button type="button" class="btn" data-mq="print">Imprimir turno</button>
+    ${READONLY?"":`${dirty?`<button type="button" class="btn" data-mq="discard">Descartar cambios</button>`:""}<button type="button" class="btn primary" data-mq="rev">Revisar y guardar</button>`}
+  </div>
+  ${suc.length?`<p class="mq-dirty noprint" role="status">Cambios sin guardar en: ${suc.map(x=>x===d?`<b>${esc(mqFechaTxt(x))}</b>`:`<button type="button" class="linkbtn" data-mq="ir" data-d="${esc(x)}">${esc(mqFechaTxt(x))}</button>`).join(", ")}. No se pierden al cambiar de día o de pestaña, pero sí al cerrar la página.</p>`:""}
+  ${mqMsg?`<p class="mq-msg noprint" role="status">${esc(mqMsg)}</p>`:""}`;
+}
+function renderMaquinas(suave){
+  if(!mqFecha) mqFecha=hoyISO();
+  if(suave&&mqCatEd&&$("#mqCat")) return;   // repintado que llega del servidor con el catálogo abierto: no repintar debajo de lo que se escribe
+  const ae=document.activeElement, foco=ae&&$("#board").contains(ae)?(ae.id?"#"+ae.id:ae.dataset.mqm?`[data-mqm="${CSS.escape(ae.dataset.mqm)}"]`:ae.dataset.mqn?`.mq-chip[data-mqn="${CSS.escape(ae.dataset.mqn)}"][data-from="${CSS.escape(ae.dataset.from||"")}"]`:ae.dataset.mq?`[data-mq="${CSS.escape(ae.dataset.mq)}"]${ae.dataset.t?`[data-t="${CSS.escape(ae.dataset.t)}"]`:""}`:null):null;
+  const d=mqFecha, t=mqTurno, cat=mqCat(), P=mqPersonal(d,t), dia=mqDia(d)[t]||{};
+  const cuenta={}; Object.values(dia).forEach(ns=>(ns||[]).forEach(n=>{ cuenta[n]=(cuenta[n]||0)+1; }));
+  const mapa=MQ_GRUPOS.map(g=>{ const ms=cat.filter(m=>m.grupo===g); if(!ms.length) return "";
+    const zonas=[]; ms.forEach(m=>{ if(!zonas.includes(m.zona)) zonas.push(m.zona); });
+    return `<section class="panel mq-grp"><h3>${g}</h3>${zonas.map(z=>`<div class="mq-zona"><h4>${esc(z)}</h4><div class="mq-grid">${ms.filter(m=>m.zona===z).map(m=>mqTile(m,d,t,cuenta,P)).join("")}</div></div>`).join("")}</section>`; }).join("");
+  const sy=window.scrollY;
+  $("#board").innerHTML=`<div class="rep mq${READONLY?" ro":""}">
+    <div class="rep-head"><div style="flex:1;min-width:240px"><h2>Mapa de máquinas</h2><p>Quién opera cada máquina de Habilitado 1 y 2 en cada turno. El personal disponible sale del Plan del día y la Asistencia.</p></div></div>
+    ${mqBarHTML(d)}
+    ${mqCatEd?mqCatHTML():""}
+    ${mqRev&&!mqCatEd?mqRevHTML(d):""}
+    ${mqKpis(d,t,P)}
+    <div class="mq-lay"><div class="mq-map">${mapa}<p class="mq-leg">Verde: cubierta · amarillo: le falta personal · punteado: sin operador · rojo: caída, no se asigna · ficha con borde naranja: está en 2 o más máquinas · ficha roja: ausente o ya no está en la plantilla</p></div>${mqPool(d,t,P,cuenta)}</div>
+  </div>`;
+  window.scrollTo(0,sy);
+  if(foco){ const f=$("#board").querySelector(foco); if(f&&f.id!=="mqQ") f.focus({preventScroll:true}); }
+}
+// ----- acciones -----
+function mqAsignar(n,id,from){
+  if(READONLY) return; const m=mqCat().find(x=>x.id===id); if(!m) return;
+  if(m.estado==="caida"){ toast(`${m.cod} está caída: no se le asigna personal`); return; }
+  const dia=mqEditar(), T=dia[mqTurno]||(dia[mqTurno]={});
+  if(from&&from!==id&&T[from]) T[from]=T[from].filter(x=>x!==n);
+  T[id]=T[id]||[]; if(!T[id].includes(n)) T[id].push(n);
+  mqSel=null; mqMsg=""; mqRev=false; renderMaquinas();
+}
+function mqQuitar(n,from){ if(READONLY) return; const dia=mqEditar(), T=dia[mqTurno]||{}; if(T[from]) T[from]=T[from].filter(x=>x!==n); mqSel=null; mqRev=false; renderMaquinas(); }
+function mqGuardar(){
+  const d=mqFecha, {err}=mqRevisar(d), e=$("#mqSaveErr");
+  if(err.length){ if(e) e.textContent=`Corrige ${err.length===1?"el error":"los "+err.length+" errores"} de arriba para guardar.`; return; }
+  const x=JSON.parse(mqCanon(mqDia(d)));
+  store.set("pp.maq."+d,{D:x.D,N:x.N,at:new Date().toISOString(),por:SRV?ROL_TXT[SRV.role]:"Local"});
+  delete mqDrafts[d]; mqRev=false; mqMsg=""; renderMaquinas(); toast("Mapa de máquinas guardado");
+}
+function mqCopiar(src){
+  const s=mqSaved(src), d=mqFecha, cat=mqCat(), byId=Object.fromEntries(cat.map(m=>[m.id,m])), A=store.get("pp.asis."+d,{});
+  const pl=store.get("pp.plan."+d,null), pr=progDe(d,pl);
+  const turnoDe=n=>{ if(!pr.conPlan) return null; const a=pl.assign[n]; if(!a||a.m==="OFF") return "X"; return a.h&&mqHorNoche(pl,a.h)?"N":"D"; };
+  const dia={D:{},N:{},_base:mqAtGuardado(d)}; let ok=0; const fuera=new Set(), otroT=new Set();
+  ["D","N"].forEach(t=>Object.entries(s[t]).forEach(([id,ns])=>{ const m=byId[id]; (ns||[]).forEach(n=>{
+    if(!m||m.estado==="caida"||!byNom[n]||(A[n]&&ASIS[A[n]])){ fuera.add(n); return; }
+    const td=turnoDe(n); if(td&&td!==t){ otroT.add(n); return; }   // el Plan del día destino lo tiene en otro turno o no disponible
+    (dia[t][id]||=[]).push(n); ok++; }); }));
+  mqDrafts[d]=dia; mqRev=false;
+  mqMsg=`Se copió la asignación del ${mqFechaTxt(src)}: ${ok} ${ok===1?"lugar":"lugares"}.${fuera.size?` ${fuera.size} ${fuera.size===1?"persona no se copió":"personas no se copiaron"} por ausencia, baja o máquina caída.`:""}${otroT.size?` ${otroT.size} no se ${otroT.size===1?"copió porque el Plan del día la tiene":"copiaron porque el Plan del día las tiene"} en otro turno o no disponible.`:""} Revisa y guarda.`;
+  renderMaquinas();
+}
+function mqImprimir(){
+  const d=mqFecha, t=mqTurno, cat=mqCat(), dia=mqDia(d)[t]||{}, P=mqPersonal(d,t);
+  const nm=n=>{ const p=personaEn(n,d); return p?`${p.nombre} (${n})`:String(n); };
+  const cuenta={}; Object.values(dia).forEach(ns=>(ns||[]).forEach(n=>{ cuenta[n]=(cuenta[n]||0)+1; }));
+  const tabla=g=>{ const ms=cat.filter(m=>m.grupo===g); if(!ms.length) return "";
+    return `<h2>${g}</h2><table class="mq-pt"><thead><tr><th style="width:14%">Máquina</th><th style="width:22%">Zona</th><th>Operador</th><th style="width:16%">Estado</th></tr></thead><tbody>${ms.map(m=>{ const ns=dia[m.id]||[];
+      return `<tr><td><b>${esc(m.cod)}</b>${m.prio?" ★":""}</td><td>${esc(m.zona)}</td><td>${m.estado==="caida"?"—":ns.length?ns.map(n=>esc(nm(n))).join("<br>"):"<b>SIN OPERADOR</b>"}</td><td>${m.estado==="caida"?"Caída":mqPresentes(ns,P.A).length>=Math.max(1,+m.req||1)?"Cubierta":"Falta personal"}</td></tr>`; }).join("")}</tbody></table>`; };
+  const libres=P.disp.filter(r=>r.prog&&r.hab&&!cuenta[r.p.nom]);
+  const html=`<div class="bt-ph"><div><span class="bt-brand">BISON</span><h1>Mapa de máquinas · turno de ${MQ_TURNOS[t].toLowerCase()} (${t==="D"?"07:00 a 19:00":"19:00 a 07:00"})</h1></div><div>${esc(mqFechaTxt(d))} ${d.slice(0,4)}${mqDirty(d)?" · BORRADOR SIN GUARDAR":""}</div></div>
+    ${MQ_GRUPOS.map(tabla).join("")}
+    <h2>Sin asignar <small>${libres.length}</small></h2><p>${libres.map(r=>esc(nm(r.p.nom))).join(" · ")||"—"}</p>
+    <h2>Ausentes <small>${P.aus.length}</small></h2><p>${P.aus.map(r=>esc(nm(r.p.nom))+" · "+esc(ASIS[r.cod])).join(" · ")||"—"}</p>
+    <p style="margin-top:10px">★ prioritaria</p>`;
+  bitImprimir(html,"mq-print");
+}
+let mqDrag=null;
+$("#board").addEventListener("click",e=>{
+  if(!mqOn()) return;
+  const x=e.target.closest("[data-mqx]"); if(x){ e.stopPropagation(); mqQuitar(x.dataset.mqx,x.dataset.from); return; }
+  const b=e.target.closest("[data-mq]");
+  if(b){ const a=b.dataset.mq;
+    if(a==="prev"||a==="next"||a==="hoy"){ mqFecha=a==="hoy"?hoyISO():isoMinus(mqFecha,a==="prev"?1:-1); mqSel=null; mqRev=false; mqMsg=""; renderMaquinas(); return; }
+    if(a==="ir"){ mqFecha=b.dataset.d; mqSel=null; mqRev=false; mqMsg=""; renderMaquinas(); return; }
+    if(a==="turno"){ mqTurno=b.dataset.t; mqSel=null; renderMaquinas(); return; }
+    if(a==="print"){ mqImprimir(); return; }
+    if(READONLY) return;
+    if(a==="rev"){ mqEditar(); mqRev=true; mqCatEd=null; renderMaquinas(); $("#mqRev")?.scrollIntoView({block:"start"}); $("#mqRevT")?.setAttribute("tabindex","-1"); $("#mqRevT")?.focus({preventScroll:true}); return; }
+    if(a==="revno"){ mqRev=false; renderMaquinas(); return; }
+    if(a==="save"){ mqGuardar(); return; }
+    if(a==="discard"){ bnConfirmar(b,"Sí, descartar",()=>{ delete mqDrafts[mqFecha]; mqRev=false; mqMsg=""; renderMaquinas(); toast("Cambios descartados"); }); return; }
+    if(a==="cat"){ mqCatEd=JSON.parse(JSON.stringify(mqCat())); mqCatRev=false; mqRev=false; renderMaquinas(); $("#mqCat")?.scrollIntoView({block:"start"}); return; }
+    if(a==="catadd"){ mqCatEd.push({id:"m"+Date.now().toString(36),cod:"",nombre:"",grupo:"Habilitado 1",zona:"",req:1,estado:"ok",motivo:"",desde:"",prio:false}); mqCatRev=false; mqCatPintar(); $("#mqCat tbody tr:last-child input")?.focus(); return; }
+    if(a==="catdel"){ bnConfirmar(b,"¿Quitar?",()=>{ mqCatEd.splice(+b.dataset.i,1); mqCatRev=false; mqCatPintar(); }); return; }
+    if(a==="catrev"){ mqCatRev=true; mqCatPintar(); return; }
+    if(a==="catrevno"){ mqCatRev=false; mqCatPintar(); return; }
+    if(a==="catcancel"){ mqCatEd=null; mqCatRev=false; renderMaquinas(); return; }
+    if(a==="catsave"){ const {err}=mqCatRevisar(); if(err.length){ const el=$("#mqCatErr"); if(el) el.textContent=`Corrige ${err.length===1?"el error":"los "+err.length+" errores"} para guardar.`; return; }
+      store.set("pp.maq.cat",mqCatEd.map(m=>Object.assign({},m,{cod:String(m.cod).trim(),nombre:String(m.nombre||"").trim()||String(m.cod).trim(),zona:String(m.zona).trim(),req:+m.req,motivo:m.estado==="caida"?String(m.motivo||"").trim():"",desde:m.estado==="caida"?m.desde:"",prio:!!m.prio})));
+      mqCatEd=null; mqCatRev=false; renderMaquinas(); toast("Catálogo guardado"); return; }
+    return; }
+  if(READONLY) return;
+  const c=e.target.closest(".mq-chip[data-mqn]");
+  if(c&&mqSel&&c.dataset.from&&!(mqSel.nom===c.dataset.mqn&&mqSel.from===c.dataset.from)){ mqAsignar(mqSel.nom,c.dataset.from,mqSel.from); return; }
+  if(c){ const n=c.dataset.mqn, from=c.dataset.from||""; mqSel=(mqSel&&mqSel.nom===n&&mqSel.from===from)?null:{nom:n,from}; renderMaquinas(); return; }
+  const t=e.target.closest("[data-mqm]");
+  if(t&&mqSel){ mqAsignar(mqSel.nom,t.dataset.mqm,mqSel.from); return; }
+  if(e.target.closest("[data-mqpool]")&&mqSel&&mqSel.from){ mqQuitar(mqSel.nom,mqSel.from); }
+});
+function mqCatPintar(){ const c=$("#mqCat"); if(!c) return; const sx=c.querySelector(".mq-tw")?.scrollLeft||0; const tmp=document.createElement("div"); tmp.innerHTML=mqCatHTML(); c.replaceWith(tmp.firstElementChild); const w=$("#mqCat .mq-tw"); if(w) w.scrollLeft=sx; }
+$("#board").addEventListener("input",e=>{
+  if(!mqOn()) return;
+  if(e.target.id==="mqQ"){ mqQ=e.target.value; const pos=e.target.selectionStart; renderMaquinas(); const q=$("#mqQ"); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(_){} } return; }
+  const f=e.target.closest(".mq-in"); if(f&&mqCatEd){ const i=+f.closest("tr").dataset.i, k=f.dataset.f; mqCatEd[i][k]=f.type==="checkbox"?f.checked:f.value;
+    // con la revisión abierta, cualquier cambio la cierra (hay que volver a revisar); el estado habilita motivo y fecha
+    if(mqCatRev||k==="estado"){ mqCatRev=false; let pos=null; try{ pos=f.selectionStart; }catch(_){}
+      mqCatPintar(); const g=$(`#mqCat tr[data-i="${i}"] [data-f="${k}"]`); if(g){ g.focus(); if(pos!=null) try{ g.setSelectionRange(pos,pos); }catch(_){} } } }
+});
+$("#board").addEventListener("change",e=>{
+  if(!mqOn()) return;
+  if(e.target.id==="mqFecha"&&e.target.value){ mqFecha=e.target.value; mqSel=null; mqRev=false; mqMsg=""; renderMaquinas(); return; }
+  if(e.target.id==="mqTodos"){ mqTodos=e.target.checked; renderMaquinas(); return; }
+  if(e.target.id==="mqOtras"){ mqOtras=e.target.checked; renderMaquinas(); return; }
+  if(e.target.id==="mqCopy"&&e.target.value){ const src=e.target.value; e.target.value=""; if(mqDirty(mqFecha)&&!confirm("Este día tiene cambios sin guardar. ¿Reemplazarlos con la copia?")) return; mqCopiar(src); return; }
+});
+$("#board").addEventListener("keydown",e=>{
+  if(!mqOn()) return;
+  if(e.key==="Enter"&&(e.target.id==="mqSave"||e.target.id==="mqCatSave"||(e.target.closest?.("#mqCat")&&e.target.matches?.("input,select")))){ e.preventDefault(); return; }   // Enter nunca guarda
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".mq-chip[data-mqn],.mq-m[data-mqm][tabindex]")){ e.preventDefault(); e.target.click(); }
+  if(e.key==="Escape"&&mqSel){ mqSel=null; renderMaquinas(); }
+});
+$("#board").addEventListener("dragstart",e=>{ if(!mqOn()||READONLY) return; const c=e.target.closest?.(".mq-chip[data-mqn]"); if(!c) return; mqDrag={nom:c.dataset.mqn,from:c.dataset.from||""}; try{ e.dataTransfer.setData("text/plain",c.dataset.mqn); e.dataTransfer.effectAllowed="move"; }catch(_){} });
+$("#board").addEventListener("dragover",e=>{ if(!mqOn()||!mqDrag) return; const t=e.target.closest("[data-mqm],[data-mqpool]"); if(!t) return; e.preventDefault(); document.querySelectorAll("#board .mq-over").forEach(x=>x!==t&&x.classList.remove("mq-over")); t.classList.add("mq-over"); });
+$("#board").addEventListener("dragleave",e=>{ const t=e.target.closest?.("[data-mqm],[data-mqpool]"); if(t&&!t.contains(e.relatedTarget)) t.classList.remove("mq-over"); });
+$("#board").addEventListener("drop",e=>{ if(!mqOn()||!mqDrag) return; const dr=mqDrag; mqDrag=null; e.preventDefault();
+  const t=e.target.closest("[data-mqm]"); if(t){ mqAsignar(dr.nom,t.dataset.mqm,dr.from); return; }
+  if(e.target.closest("[data-mqpool]")&&dr.from) mqQuitar(dr.nom,dr.from); else renderMaquinas(); });
+$("#board").addEventListener("dragend",()=>{ mqDrag=null; document.querySelectorAll("#board .mq-over").forEach(x=>x.classList.remove("mq-over")); });
+window.addEventListener("beforeunload",e=>{ if(mqDiasSucios().length){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("storage",e=>{ if(mqOn()&&e.key&&e.key.startsWith("pp.maq.")) renderMaquinas(true); });
 
 /* ---------- sin datos todavía (versión de servidor recién instalada) ---------- */
 function renderVacio(){
