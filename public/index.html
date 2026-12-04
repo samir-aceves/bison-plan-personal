@@ -937,10 +937,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.2";
-const APP_FECHA = "2026-12-03";
+const APP_VERSION = "3.3";
+const APP_FECHA = "2026-12-04";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.3","2026-12-04","Carga del Detalle de asistencia: cuando RH cambia faltas de días ya cargados, el aviso dice de quién son si coinciden exactamente con las que la app tiene de otra persona (por ejemplo, alguien que ya es baja), porque RH lleva la asistencia por renglón y al mover a la gente no mueve sus faltas. Se corrigió el aviso que decía que el puesto estaba vacante cuando en realidad la persona cambió de renglón. Esas faltas siguen sin importarse."],
   ["3.2","2026-12-03","Nueva pestaña Máquinas: mapa de Habilitado 1 y 2 para asignar el personal a cada máquina en el turno de día (07:00 a 19:00) o de noche (19:00 a 07:00). El personal disponible sale del Plan del día (el horario de noche lo define) y la Asistencia (quien tiene falta, incapacidad, vacación o permiso no se puede asignar). Se arrastra la ficha a la máquina o se toca la ficha y luego la máquina; una persona puede cubrir dos máquinas y queda marcada. Indicadores de máquinas activas, cubiertas, personas que faltan, prioritarias sin cubrir y personal sin asignar. Catálogo de máquinas editable (personas requeridas, caída con motivo y fecha, prioritaria). Revisión antes de guardar con errores que bloquean y avisos, copiar la asignación de otro día e impresión del turno."],
   ["3.1","2026-12-01","Bitácora de incidentes: los coordinadores registran lo que para la producción (falta de material, gas o servicios, fallas de equipo o montacargas, calidad, ingeniería, programación, personal, seguridad) con hora de inicio y fin, áreas, personas paradas, área responsable y ticket. La app calcula las horas-hombre perdidas dentro del turno; los incidentes abiertos siguen apareciendo hasta que se cierran. Formato del día para descargar en Excel o imprimir, con fecha, áreas del coordinador e incidentes abiertos precargados. Reporte para la junta con Pareto por causa y área responsable. El Reporte DG muestra los paros del periodo."],
   ["3.0","2026-11-30","Comité de bono (solo el dueño): lista semanal de todo el personal por área con faltas injustificadas y retardos de la semana precargados (se pueden justificar), vetos con motivos de opción múltiple, Otra, quién lo propone y evidencia, decisión calculada (recibe o no recibe), aviso de bono trimestral perdido, apoyo extraordinario, lista impresa para la sesión, cierre de semana y descarga para RH en Excel o PDF solo con quienes no reciben. Acceso de dueño con contraseña propia: el servidor no entrega los datos del comité a captura ni a consulta, y el encabezado muestra con qué acceso entraste. Mover de área: campo Hasta para movimientos por un periodo, Deshacer al arrastrar, áreas vacías como destino y Enter confirma. Plantilla cuenta a los movidos en su área de RH (prestados). Búsqueda con contador. Encabezado en una fila y barra más compacta en celular. Tildes en nombres de área. Configuración: limpieza de checadas viejas del reloj y mejor accesibilidad. Reloj: usa el horario del plan para distinguir turno de día y nocturno. Importador: conserva la fecha de ingreso si RH la manda ilegible y quita posibles bajas al pasar a IPP."],
@@ -2388,8 +2389,15 @@ function parseTabular(rows,hi){
       const k=`${nom}|${d}|${hay?"n":"q"}`; if(vistas.has(k)) continue;
       const m=(marcas[nom] ||= {nom,nuevas:[],quitadas:[],keys:[]}); (hay?m.nuevas:m.quitadas).push(d); m.keys.push(k); }
   }
+  // de quién eran: RH lleva la asistencia por renglón; si las faltas "nuevas" son idénticas a las que la app ya tenía de otra persona, son de ella
+  const appF={}; for(const d of fechasCol){ if(d>hastaPrev) continue; const app=store.get("pp.asis."+d,{})||{};
+    for(const [n,v] of Object.entries(app)) if(v==="F") (appF[n] ||= []).push(d); }
+  const firma=ds=>[...ds].sort().join(","), porFirma={};
+  for(const [n,ds] of Object.entries(appF)) (porFirma[firma(ds)] ||= []).push(n);
   const cambMarcas=Object.values(marcas).map(m=>{ const n=nuevo[m.nom], c=cur[m.nom];
-    return {...m,nombre:n[1],area:n[2],cambio:norm(n[2])!==norm(c[2])||norm(n[3])!==norm(c[3])}; }).sort((a,b)=>a.nom<b.nom?-1:1);
+    const cands=m.nuevas.length?(porFirma[firma(m.nuevas)]||[]).filter(x=>x!==m.nom):[];
+    let origen=null; if(cands.length===1){ const o=cands[0], r=cur[o]; origen={nom:o,nombre:r?r[1]:"",baja:!presentes.has(o)}; }
+    return {...m,nombre:n[1],area:n[2],cambio:norm(n[2])!==norm(c[2])||norm(n[3])!==norm(c[3]),origen}; }).sort((a,b)=>a.nom<b.nom?-1:1);
   // días hábiles sin columna entre el corte y la última fecha del archivo
   const sinCol=[]; if(hasta) for(let t=Date.parse(hastaPrev+"T12:00:00Z")+864e5, fin=Date.parse(hasta+"T12:00:00Z"); t<=fin; t+=864e5){
     const d=new Date(t).toISOString().slice(0,10), w=new Date(t).getUTCDay(); if(w>0&&w<6&&!fechasCol.includes(d)) sinCol.push(d); }
@@ -2469,7 +2477,7 @@ function showDiff(newR,meta,q){
     ${meta.hoja?`<p class="hint">Hoja leída: "${esc(meta.hoja)}"</p>`:""}
     ${q.asis?`<p class="hint">Asistencia: ${Object.values(q.asis).reduce((s,m)=>s+Object.keys(m).length,0)} marcas en ${Object.keys(q.asis).length} días con datos (${q.fechas} columnas de fecha). Se importan solo los días posteriores al ${q.hastaPrev?fC(q.hastaPrev):"corte anterior"}. ${q.omitidos&&q.omitidos.length?`Días que ya están capturados en la app no se importan (${q.omitidos.map(fC).join(", ")}): solo se comparan abajo. `:""}Solo se llenan días sin captura.${q.soloF?" El archivo solo trae faltas (F); no trae incapacidades, vacaciones ni permisos.":""}</p>`:""}
     ${q.cambMarcas&&q.cambMarcas.length?`<div class="warnbox"><strong>RH cambió marcas de días que ya estaban cargados (no se importaron):</strong><br>${q.cambMarcas.map(m=>{ const p=[];
-      if(m.nuevas.length) p.push(`falta el ${fListaC(m.nuevas)} que antes no tenía`+(m.cambio?" (ese puesto estaba vacante; probablemente son de quien lo ocupaba)":""));
+      if(m.nuevas.length) p.push(`falta el ${fListaC(m.nuevas)} que antes no tenía`+(m.origen?` (son exactamente las faltas que la app tiene de ${m.origen.nom} · ${esc(m.origen.nombre)}${m.origen.baja?", que ya es baja":""}: RH movió el renglón y no la asistencia)`:m.cambio?" (en el archivo cambió de puesto o de área; probablemente son de quien ocupaba antes ese renglón)":""));
       if(m.quitadas.length) p.push(`${m.nuevas.length?"y ":""}ya no trae la falta del ${fListaC(m.quitadas)} que antes tenía`);
       return `${m.nom} · ${esc(m.nombre)}: ${p.join("; ")}`; }).join("<br>")}</div>`:""}
     ${q.sinCol&&q.sinCol.length?`<div class="warnbox">El archivo no trae asistencia de: ${q.sinCol.map(fDow).join(", ")}. Pregunta a RH si fueron días sin labores o si les falta capturarlos.</div>`:""}
