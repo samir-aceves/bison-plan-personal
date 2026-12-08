@@ -11,7 +11,7 @@
 <style>
 :root{
   --bg:#EEF1F5; --panel:#FFFFFF; --ink:#152234; --muted:#5B6B82; --rule:#D3DAE4; --soft:#F3F5F8; --radius:6px; --brand:#DA491A; --navy:#111111; --navy2:#1D1D1D; --tabbar:#0B1A2C;
-  --te:#E2701A; --te-ink:#FFFFFF; --per:#2C68A8; --per-ink:#FFFFFF; --off:#9AA3AA; --tn:#4E6B5C; --tn-ink:#FFFFFF;
+  --te:#E2701A; --te-ink:#FFFFFF; --per:#2C68A8; --per-ink:#FFFFFF; --off:#9AA3AA; --tn:#4E6B5C; --tn-ink:#FFFFFF; --noc:#1E2A44; --noc-ink:#FFFFFF;
   --aF:#B3261E; --aI:#9A6700; --aV:#1F6F8B; --aP:#6B4FA0; --a-ink:#FFFFFF;
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --vgrid:rgba(29,39,48,.10); --vbase:rgba(29,39,48,.28); --tilebd:#E1E6ED;
   --err:#B3261E; --warn:#8A5A00; --warn-bg:#FFF4DC; --ok:#2E7D4F;
@@ -22,11 +22,11 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141A1F; --panel:#1C242B; --ink:#E6EBEF; --muted:#9AA7B1; --rule:#33404A; --soft:#232D35;
-  --te:#F08A3A; --te-ink:#1A1007; --per:#5C97D6; --per-ink:#0B1622; --off:#6B757D; --tn:#8DB8A2; --tn-ink:#0E1A14; --aF:#F2867E; --aI:#E0B04A; --aV:#6FB7D2; --aP:#B39BE0; --a-ink:#14181C; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --vgrid:rgba(230,235,239,.12); --vbase:rgba(230,235,239,.32); --tilebd:rgba(230,235,239,.12);
+  --te:#F08A3A; --te-ink:#1A1007; --per:#5C97D6; --per-ink:#0B1622; --off:#6B757D; --tn:#8DB8A2; --tn-ink:#0E1A14; --noc:#C9D3EA; --noc-ink:#101828; --aF:#F2867E; --aI:#E0B04A; --aV:#6FB7D2; --aP:#B39BE0; --a-ink:#14181C; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --vgrid:rgba(230,235,239,.12); --vbase:rgba(230,235,239,.32); --tilebd:rgba(230,235,239,.12);
   --err:#F2867E; --warn:#F3C76B; --warn-bg:#3A2F17; --ok:#6BC293;}}
 :root[data-theme="dark"]{
   --bg:#141A1F; --panel:#1C242B; --ink:#E6EBEF; --muted:#9AA7B1; --rule:#33404A; --soft:#232D35;
-  --te:#F08A3A; --te-ink:#1A1007; --per:#5C97D6; --per-ink:#0B1622; --off:#6B757D; --tn:#8DB8A2; --tn-ink:#0E1A14; --aF:#F2867E; --aI:#E0B04A; --aV:#6FB7D2; --aP:#B39BE0; --a-ink:#14181C; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --vgrid:rgba(230,235,239,.12); --vbase:rgba(230,235,239,.32); --tilebd:rgba(230,235,239,.12);
+  --te:#F08A3A; --te-ink:#1A1007; --per:#5C97D6; --per-ink:#0B1622; --off:#6B757D; --tn:#8DB8A2; --tn-ink:#0E1A14; --noc:#C9D3EA; --noc-ink:#101828; --aF:#F2867E; --aI:#E0B04A; --aV:#6FB7D2; --aP:#B39BE0; --a-ink:#14181C; --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --vgrid:rgba(230,235,239,.12); --vbase:rgba(230,235,239,.32); --tilebd:rgba(230,235,239,.12);
   --err:#F2867E; --warn:#F3C76B; --warn-bg:#3A2F17; --ok:#6BC293;}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
@@ -133,6 +133,11 @@ section.line{background:var(--panel);border:1px solid var(--rule);border-radius:
 .chip.PER{background:var(--per);border-color:var(--per);color:var(--per-ink)}
 .chip.TN{background:var(--tn);border-color:var(--tn);color:var(--tn-ink)}
 .chip.TE .a,.chip.PER .a,.chip.TN .a{color:inherit;opacity:.85}
+.chip.noc{--m:var(--te);background:var(--noc);border-color:var(--noc);color:var(--noc-ink);box-shadow:inset 0 6px 0 var(--m);padding-top:4px}
+.chip.noc.PER{--m:var(--per)} .chip.noc.TN{--m:var(--tn)}
+.chip.noc .a{color:inherit;opacity:.85}
+.chip .h.hn{background:var(--panel);color:var(--noc);border:1px solid var(--noc)}
+.sw.noc{background:var(--noc)}
 .chip.OFF{background:repeating-linear-gradient(135deg,var(--soft) 0 4px,transparent 4px 8px);border-style:dashed;color:var(--muted)}
 .chip.OFF .n{text-decoration:line-through}
 .chip .h{position:absolute;top:-6px;right:-6px;font-family:var(--cond);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel);border-radius:8px;padding:0 5px;line-height:15px}
@@ -477,7 +482,7 @@ header.top .rolTag{font-size:12px;color:#c9d4e3;letter-spacing:.02em;white-space
   body{background:#fff;color:#000} .layout{display:block;padding:0}
   .rep{max-width:none;gap:16px} .tile,.panel{box-shadow:none;break-inside:avoid}
   details.vdata{display:none}
-  :root:root:root{--bg:#EEF1F5;--panel:#FFFFFF;--ink:#152234;--muted:#5B6B82;--rule:#D3DAE4;--soft:#F3F5F8;--te:#E2701A;--te-ink:#FFFFFF;--per:#2C68A8;--per-ink:#FFFFFF;--off:#9AA3AA;--tn:#4E6B5C;--tn-ink:#FFFFFF;
+  :root:root:root{--bg:#EEF1F5;--panel:#FFFFFF;--ink:#152234;--muted:#5B6B82;--rule:#D3DAE4;--soft:#F3F5F8;--te:#E2701A;--te-ink:#FFFFFF;--per:#2C68A8;--per-ink:#FFFFFF;--off:#9AA3AA;--tn:#4E6B5C;--tn-ink:#FFFFFF;--noc:#1E2A44;--noc-ink:#FFFFFF;
     --aF:#B3261E;--aI:#9A6700;--aV:#1F6F8B;--aP:#6B4FA0;--a-ink:#FFFFFF;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--vgrid:rgba(29,39,48,.10);--vbase:rgba(29,39,48,.28);--tilebd:#E1E6ED;
     --err:#B3261E;--warn:#8A5A00;--warn-bg:#FFF4DC;--ok:#2E7D4F;color-scheme:light}
   .legend i,.vz rect,.vz path,.tile,.panel{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -937,10 +942,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.3";
-const APP_FECHA = "2026-12-04";
+const APP_VERSION = "3.4";
+const APP_FECHA = "2026-12-08";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.4","2026-12-08","Plan del día: quien tiene horario de noche (entra a las 19:00) se ve en otra ficha, oscura, con una franja del color de su modalidad (tiempo extra, permuta o tiempo normal) y la etiqueta Noche. El resumen del día cuenta cuántos van de noche y el botón del horario nocturno lleva su muestra de color. Otros horarios de día distintos al del día muestran la hora de entrada. Carga del Detalle de asistencia: si el archivo trae el día de hoy no se importa, porque el día aún no termina; llega completo con el siguiente archivo. Áreas en tipo oración y con tilde (Corte láser, Almacén). Las fichas muestran el apellido completo cuando empieza con De, Del o La (De Luna, De la Cruz). La nota de las vacantes ya no dice hasta cuándo estuvo ocupada, porque RH deja en ese renglón faltas de otras personas."],
   ["3.3","2026-12-04","Carga del Detalle de asistencia: cuando RH cambia faltas de días ya cargados, el aviso dice de quién son si coinciden exactamente con las que la app tiene de otra persona (por ejemplo, alguien que ya es baja), porque RH lleva la asistencia por renglón y al mover a la gente no mueve sus faltas. Se corrigió el aviso que decía que el puesto estaba vacante cuando en realidad la persona cambió de renglón. Esas faltas siguen sin importarse."],
   ["3.2","2026-12-03","Nueva pestaña Máquinas: mapa de Habilitado 1 y 2 para asignar el personal a cada máquina en el turno de día (07:00 a 19:00) o de noche (19:00 a 07:00). El personal disponible sale del Plan del día (el horario de noche lo define) y la Asistencia (quien tiene falta, incapacidad, vacación o permiso no se puede asignar). Se arrastra la ficha a la máquina o se toca la ficha y luego la máquina; una persona puede cubrir dos máquinas y queda marcada. Indicadores de máquinas activas, cubiertas, personas que faltan, prioritarias sin cubrir y personal sin asignar. Catálogo de máquinas editable (personas requeridas, caída con motivo y fecha, prioritaria). Revisión antes de guardar con errores que bloquean y avisos, copiar la asignación de otro día e impresión del turno."],
   ["3.1","2026-12-01","Bitácora de incidentes: los coordinadores registran lo que para la producción (falta de material, gas o servicios, fallas de equipo o montacargas, calidad, ingeniería, programación, personal, seguridad) con hora de inicio y fin, áreas, personas paradas, área responsable y ticket. La app calcula las horas-hombre perdidas dentro del turno; los incidentes abiertos siguen apareciendo hasta que se cierran. Formato del día para descargar en Excel o imprimir, con fecha, áreas del coordinador e incidentes abiertos precargados. Reporte para la junta con Pareto por causa y área responsable. El Reporte DG muestra los paros del periodo."],
@@ -1258,6 +1264,7 @@ function snapHor(keepOld){
 }
 // horario de un id para este plan: la copia guardada en el plan y, si no hay, el de Configuración
 function horPlan(id){ return (plan&&plan.hor&&plan.hor[id])||horById(id); }
+function esNoche(h){ const m=String(h&&h.label||"").match(/(\d{1,2}):(\d{2})/); return !!m && (+m[1]*60+ +m[2])>=1020; }
 function savePlan(){
   snapHor(fecha<hoyISO());
   store.set("pp.plan."+fecha,plan); store.set("pp.lastDate",fecha);
@@ -1326,7 +1333,7 @@ function renderToolbar(){
   document.querySelectorAll("#brushAsis button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===brushA));
   $("#lblMode").value=lblMode;
   const al=allowedHor();
-  $("#brushHor").innerHTML = al.map(id=>`<button data-h="${id}" aria-pressed="${id===brushH}">${esc(horById(id).label)}</button>`).join("");
+  $("#brushHor").innerHTML = al.map(id=>`<button data-h="${id}" aria-pressed="${id===brushH}">${esNoche(horById(id))?'<i class="sw noc" aria-hidden="true"></i>':""}${esc(horById(id).label)}</button>`).join("");
   const mov = brushM==="MOV";
   $("#brushHor").hidden=mov; $("#brushHor").previousElementSibling.hidden=mov;
   document.body.classList.toggle("movmode",mov&&view!=="asis");
@@ -1363,11 +1370,12 @@ function renderBoard(){
       html+=(rl? rl.replace('<div class="roles">',`<div class="roles">${vtx?vtx+" · ":""}`) : (vtx?`<div class="roles">${vtx}</div>`:""))+`<div class="chips">`;
       for(const p of list){
         const a=plan.assign[p.nom]; const ac=asisDay[p.nom];
-        const cls= asis ? (ac?"a"+ac:"") : (a?a.m:"");
+        const noc= !asis && a && a.m!=="OFF" && esNoche(horPlan(a.h));
+        const cls= asis ? (ac?"a"+ac:"") : (a?a.m+(noc?" noc":""):"");
         const np = asis && prog.conPlan && !prog.set.has(p.nom);
         const hit = q && coincide(p,q);
         const dim = q && !hit;
-        const hb = asis ? (ac?`<span class="h">${ac}</span>`:"") : (!dayCfg().unico&&a&&a.m!=="OFF"&&a.h!==defH? `<span class="h">${esc(horPlan(a.h)?.label.slice(8,10)||"?")}</span>`:"");
+        const hb = asis ? (ac?`<span class="h">${ac}</span>`:"") : noc ? `<span class="h hn">Noche</span>` : (!dayCfg().unico&&a&&a.m!=="OFF"&&a.h!==defH? `<span class="h" title="Sale a las ${esc(horPlan(a.h)?.label.slice(-5)||"")}">${esc(horPlan(a.h)?.label.slice(0,5)||"?")}</span>`:"");
         const nv = newSet.has(p.nom)? `<span class="nv">NUEVO</span>`:"";
         let rjT="", nr="";
         if(rjOn){ const r=relojAjusta(p.nom);
@@ -1380,7 +1388,7 @@ function renderBoard(){
         const mvB = p.mov? `<span class="mv" aria-hidden="true">↔</span>` : "";
         const det = `${esc(p.nombre)}${p.puesto?" · "+esc(p.puesto):""}${nv?" · alta reciente":""}${pb?" · posible baja: "+esc(pb.motivo):""}${mvT}${futT}${rjT}`;
         const estado = asis ? (ac?" · "+ASIS[ac]:(np?" · no programado":"")) : (a?" · "+(a.m==="OFF"?"no disponible":MODS[a.m].label):"");
-        const lbl = lblMode==="puesto" ? puestoCorto(p.puesto) : p.nombre.split(" ")[0];
+        const lbl = lblMode==="puesto" ? puestoCorto(p.puesto) : apellido(p.nombre);
         html+=`<button class="chip ${cls}${nr?" rj0":""}${nr&&nv?" nvx":""}${dim?" dim":""}${hit?" hit":""}${pb?" pb":""}${np?" np":""}${fut&&!asis?" fut":""}" data-nom="${p.nom}" data-name="${det}" aria-label="${p.nom} ${det}${estado}"><span class="n">${p.nom}</span><span class="a">${esc(lbl)}</span>${hb}${nv}${nr}${mvB}</button>`;
       }
       for(const v of vl) html+=`<div class="vacbox" title="Vacante · ${esc(v.puesto)}${v.nota?" · "+esc(v.nota):""}" aria-label="Vacante: ${esc(v.puesto)}"><span class="n">VACANTE</span><span class="a">${esc(v.puesto)}</span></div>`;
@@ -1390,7 +1398,10 @@ function renderBoard(){
   }
   $("#board").innerHTML=html;
 }
-const titleCase=s=>s.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace("Seh","SEH").replace(/Pt$/,"PT").replace(/\bIpp\b/,"IPP").replace(/^Almacen\b/,"Almacén").replace(/^Almacén Materia Prima$/,"Almacén materia prima");
+// tipo oración con tildes y siglas (áreas y textos cortos)
+const TILDES={laser:"láser",almacen:"almacén",linea:"línea",instalacion:"instalación",area:"área",produccion:"producción",maquinas:"máquinas"};
+const titleCase=s=>{ const t=String(s||"").toLowerCase().replace(/\s+/g," ").trim().split(" ").map(w=>TILDES[w]||w).join(" ");
+  return (t.charAt(0).toUpperCase()+t.slice(1)).replace(/\bseh\b/g,"SEH").replace(/\bpt\b/g,"PT").replace(/\bipp\b/g,"IPP"); };
 
 function ruleAreaBad(list){
   if(cfg.completo==="off") return false;
@@ -1458,7 +1469,8 @@ function renderSide(){
   const hrs=act.reduce((s,a)=>s+(horPlan(a.h)?.horas||0),0);
   $("#sumPeople").textContent=act.length;
   const te=act.filter(a=>a.m==="TE").length, per=act.filter(a=>a.m==="PER").length, tn=act.filter(a=>a.m==="TN").length;
-  $("#sumKv").innerHTML=`<span>Tiempo normal</span><span>${tn}</span><span>Tiempo extra</span><span>${te}</span><span>Permuta</span><span>${per}</span><span>No disponibles</span><span>${off}</span><span>Horas totales</span><span>${hrs.toLocaleString("es-MX")}</span>`;
+  const nocN=Object.values(plan.assign).filter(a=>a.m!=="OFF"&&esNoche(horPlan(a.h))).length;
+  $("#sumKv").innerHTML=`<span>Tiempo normal</span><span>${tn}</span><span>Tiempo extra</span><span>${te}</span><span>Permuta</span><span>${per}</span>${nocN?`<span>En turno de noche</span><span>${nocN}</span>`:""}<span>No disponibles</span><span>${off}</span><span>Horas totales</span><span>${hrs.toLocaleString("es-MX")}</span>`;
   const rules=evalRules();
   $("#checks").innerHTML=rules.map(r=>`<li class="${r.lvl}">${r.html}${r.fix&&!READONLY?`<br><button class="btn small" data-fix="${esc(r.fix)}">Completar con tiempo extra</button>`:""}${r.drop&&!READONLY?`<br><button class="btn small" data-drop="${esc(r.drop)}">Quitar del plan</button>`:""}${r.toTE&&!READONLY?`<br><button class="btn small" data-tote="${esc(r.toTE)}">Pasar a Tiempo extra</button>`:""}</li>`).join("")||`<li>Sin reglas activas.</li>`;
   $("#fFolio").value=plan.folio; $("#fSemana").value=plan.semana; $("#fRutas").value=plan.rutas;
@@ -2069,7 +2081,9 @@ function relojAjusta(n){
   }
   return r;
 }
-const nomCorto=p=>titleCase(p.nombre.split(" ")[0]);
+const PARTICULAS=new Set(["DE","DEL","LA","LAS","LOS","Y","SAN","SANTA"]);
+function apellido(n){ const o=[]; for(const w of String(n||"").trim().split(/\s+/)){ o.push(w); if(!PARTICULAS.has(norm(w))) break; } return o.join(" "); }
+const nomCorto=p=>{ const w=apellido(p.nombre).toLowerCase(); return w.replace(/(^|\s)\S/g,c=>c.toUpperCase()); };
 function rjSec(titulo,n,filas,extra){
   if(!n) return "";
   return `<h5 class="rjh">${titulo} · ${n}</h5>${extra||""}<ul class="rjl">${filas}</ul>`;
@@ -2358,7 +2372,7 @@ function parseTabular(rows,hi){
       if(/VACANTE/.test(norm(name))){
         const fs=dcols.filter(c=>String(r[c.i]??"").trim()).map(c=>c.d);
         const sup=iSup>=0?String(r[iSup]??"").trim():"";
-        vac.push({area:mapArea(dep)||mapArea(mac)||"SIN AREA",puesto:puesto||(sup?fmtPuesto(sup):"Sin puesto"),desde:"",nota:fs.length?`Ocupada hasta cerca del ${fs[fs.length-1].slice(8,10)}/${fs[fs.length-1].slice(5,7)} (última falta registrada)`:""});
+        vac.push({area:mapArea(dep)||mapArea(mac)||"SIN AREA",puesto:puesto||(sup?fmtPuesto(sup):"Sin puesto"),desde:"",nota:fs.length?`Última falta en este renglón del archivo de RH: ${fs[fs.length-1].slice(8,10)}/${fs[fs.length-1].slice(5,7)} (puede ser de quien se cambió de puesto, no de quien ocupaba la vacante)`:""});
       } else sinNom++;
       continue;
     }
@@ -2380,7 +2394,10 @@ function parseTabular(rows,hi){
   }
   // RH lleva la asistencia por puesto: lo que ya cubría el archivo anterior no se importa; se compara y se avisa
   const marcas={}, vistas=new Set(store.get("pp.marcasVistas",[])), nuevo=Object.fromEntries(out.map(r=>[r[0],r]));
-  const fechasCol=[...new Set(dcols.map(c=>c.d))].sort(), hasta=fechasCol.length?fechasCol[fechasCol.length-1]:"";
+  // el día de hoy (o posterior) aún no termina: no se importa ni cuenta para el corte; llega completo en el siguiente archivo
+  const hoyF=hoyISO(), hoyCol=[...new Set(dcols.map(c=>c.d))].filter(d=>d>=hoyF).sort();
+  for(const d of hoyCol) delete todas[d];
+  const fechasCol=[...new Set(dcols.map(c=>c.d))].filter(d=>d<hoyF).sort(), hasta=fechasCol.length?fechasCol[fechasCol.length-1]:"";
   for(const d of fechasCol){
     if(d>hastaPrev){ if(todas[d]) asis[d]=todas[d]; continue; }
     const app=store.get("pp.asis."+d,{})||{}, arc=todas[d]||{};
@@ -2410,6 +2427,13 @@ function parseTabular(rows,hi){
     const a=Object.keys(arc).filter(n=>arc[n]==="F"&&app[n]!=="F").sort().map(n=>({...info(n),app:cap?(app[n]?lbl[app[n]]||app[n]:"asistió"):"sin captura de asistencia"}));
     const b=Object.keys(app).filter(n=>app[n]==="F"&&arc[n]!=="F").sort().map(info);
     if(a.length||b.length) difs.push({d,a,b}); }
+  // días nuevos: quien cambió de renglón puede traer faltas de quien lo ocupaba (RH no mueve la asistencia con la persona)
+  for(const r of out){ const c=cur[r[0]]; if(!c) continue;
+    if(norm(c[2])===norm(r[2]) && norm(c[3]||"")===norm(r[3]||"")) continue;
+    const fs=fechasCol.filter(d=>d>hastaPrev && asis[d] && asis[d][r[0]]==="F"); if(!fs.length) continue;
+    const preds=Object.keys(cur).filter(n=>!presentes.has(n) && norm(cur[n][2])===norm(r[2]));
+    avisos.push(`${r[0]} · ${r[1]} cambió de ${titleCase(c[2]).toLowerCase()} a ${titleCase(r[2]).toLowerCase()} en este archivo y trae falta el ${fListaC(fs)}. RH lleva la asistencia por renglón: revisa que sean suyas`+(preds.length?` y no de ${preds.map(n=>`${n} · ${cur[n][1]}`).join(", ")}, que es baja y estaba en esa área`:"")+`. Si no son suyas, quítalas en la pestaña Asistencia.`); }
+  if(hoyCol.length) avisos.push(`El archivo trae ${hoyCol.length===1?"el día":"los días"} ${fListaC(hoyCol)}, que aún no ${hoyCol.length===1?"termina":"terminan"}: no se importa. Se carga completo con el siguiente archivo de RH.`);
   if(heredadas) avisos.push(`${heredadas} falta(s) con fecha anterior al ingreso de la persona: casi seguro son de quien ocupaba antes el puesto. Se descartaron.`);
   if(malIng.length) avisos.push(`Fecha de ingreso que no se pudo leer en ${malIng.length} ${malIng.length===1?"persona":"personas"}: ${malIng.join("; ")}.`);
   if(sinNom) avisos.push(`${sinNom} renglón(es) con nombre pero sin nómina; se ignoraron.`);
