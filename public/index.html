@@ -954,10 +954,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.6";
+const APP_VERSION = "3.7";
 const APP_FECHA = "2026-12-08";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.7","2026-12-08","Comité de bono ajustado a las reglas de DG y sindicato: la votación es solo sobre vetos. Un veto se aplica con mayoría a favor y al menos 3 votos; con empate o menos de 3 votos no procede. Las faltas y retardos ya no se votan: solo se justifican. El editor muestra el motivo, quién propuso y la evidencia del veto; Quitar veto borra también su votación. Excel (hoja Votaciones de vetos), PDF y correo con la misma regla."],
   ["3.6","2026-12-08","Comité de bono. Votación por persona cuando hay desacuerdo: cada integrante vota procede, no procede, se abstiene o no asistió, con el motivo del desacuerdo; el moderador no vota. Decide la mayoría con al menos 3 votos; con empate o menos de 3 votos queda lo que dicen las reglas, y la restricción de gerencia no se vota. Cada voto queda registrado en la semana, en la foto del cierre, en el Excel (hoja Votaciones) y en el PDF para RH. Integrantes, moderador y correo de RH se editan en la sección Integrantes y correo a RH. Nuevo botón Preparar correo para RH: descarga un correo con el resumen y el Excel adjunto que Outlook abre como borrador listo para enviar. La restricción de gerencia cuenta desde la semana en que se agregó la persona."],
   ["3.5","2026-12-08","Lista de personal sin tiempo extra ni bono (Plantilla y vacantes): la ven todos y solo el dueño la cambia. Quien está en la lista no se puede marcar en tiempo extra (con clic, arrastre, Toda el área o la línea, Pegar nóminas, Completar o Pasar a tiempo extra ni en las áreas que siempre entran); sí en tiempo normal o permuta. Su ficha lleva la etiqueta SIN TE, la regla de departamento completo no la exige y si ya estaba en tiempo extra en un plan aparece un error que bloquea el folio con botón para quitarla. En el Comité de bono sale como No recibe por restricción de gerencia."],
   ["3.4","2026-12-08","Plan del día: quien tiene horario de noche (entra a las 19:00) se ve en otra ficha, oscura, con una franja del color de su modalidad (tiempo extra, permuta o tiempo normal) y la etiqueta Noche. El resumen del día cuenta cuántos van de noche y el botón del horario nocturno lleva su muestra de color. Otros horarios de día distintos al del día muestran la hora de entrada. Carga del Detalle de asistencia: si el archivo trae el día de hoy no se importa, porque el día aún no termina; llega completo con el siguiente archivo. Áreas en tipo oración y con tilde (Corte láser, Almacén). Las fichas muestran el apellido completo cuando empieza con De, Del o La (De Luna, De la Cruz). La nota de las vacantes ya no dice hasta cuándo estuvo ocupada, porque RH deja en ese renglón faltas de otras personas."],
@@ -3071,16 +3072,20 @@ function bnLive(lun,wk){
 }
 // votación: S procede el bono, N no procede, A se abstiene, X no asistió. Vale con 3 votos o más (S+N).
 // Mayoría decide; empate o sin quórum: queda lo que dicen las reglas. La restricción de gerencia no se vota.
-const VOTO_LBL={S:"Procede",N:"No procede",A:"Se abstiene",X:"No asistió"};
-function bnVotoRes(v){ if(!v||!v.votos) return null; const x=Object.values(v.votos), s=x.filter(k=>k==="S").length, n=x.filter(k=>k==="N").length;
-  return {s,n,res:s+n<3?"quorum":s===n?"empate":s>n?"S":"N"}; }
+// Votación solo sobre vetos (reglas de DG y sindicato: el comité puede vetar con evidencia; no perdona faltas ni retardos).
+// V a favor del veto, C en contra, A se abstiene, X no asistió. El veto votado se aplica con mayoría a favor y al menos 3 votos;
+// empate o menos de 3 votos: el veto no procede. Un veto sin votación se aplica como acuerdo de la sesión.
+const VOTO_LBL={V:"A favor del veto",C:"En contra del veto",A:"Se abstiene",X:"No asistió"};
+const votoK=k=>k==="S"?"C":k==="N"?"V":k;   // votos guardados con la versión 3.6
+function bnVotoRes(v){ if(!v||!v.votos) return null; const x=Object.values(v.votos).map(votoK), f=x.filter(k=>k==="V").length, c=x.filter(k=>k==="C").length;
+  return {f,c,res:f+c<3?"quorum":f===c?"empate":f>c?"V":"C"}; }
 const bnRestrSem=r=>{ const x=restr[pad4(r.nom)]; return !!x && !!r.dom && (!x.desde||x.desde<=r.dom); };   // aplica desde la semana en que se agregó
 function bnDecide(r){
   r.nF=r.faltas.filter(f=>!f.j).length; r.nR=r.ret.filter(f=>!f.j).length;
   r.causas=[]; if(r.nF>=1) r.causas.push("Falta"); if(r.nR>=2) r.causas.push(`${r.nR} retardos`); if(r.veto) r.causas.push("Veto");
-  const rx=bnRestrSem(r); r.vr=bnVotoRes(r.voto); r.porVoto=false;
-  if(r.vr&&r.vr.res==="N") r.causas=[`Votación ${r.vr.n} a ${r.vr.s}`];
-  else if(r.vr&&r.vr.res==="S"){ r.porVoto=r.causas.length>0; r.causas=[]; }
+  const rx=bnRestrSem(r); r.vr=r.veto?bnVotoRes(r.voto):null; r.vetoRech=false;
+  if(r.vr){ const i=r.causas.indexOf("Veto");
+    if(r.vr.res==="V") r.causas[i]=`Veto (votación ${r.vr.f} a ${r.vr.c})`; else { r.causas.splice(i,1); r.vetoRech=true; } }
   if(rx) r.causas.push("Restricción de gerencia");
   r.rec=!r.causas.length; return r;
 }
@@ -3110,16 +3115,16 @@ function bnCalc(lun){
   rows.forEach(r=>{ if(!r.rec){ perdidos.add(r.nom); semanales++; } });
   const nr=rows.filter(r=>!r.rec);
   const T={evaluadas,reciben:evaluadas-nr.length,no:nr.length,falta:nr.filter(r=>r.causas.includes("Falta")).length,
-    ret:nr.filter(r=>r.nR>=2).length,veto:nr.filter(r=>r.veto).length,voto:nr.filter(r=>r.vr&&r.vr.res==="N").length,porVoto:rows.filter(r=>r.porVoto).length,rx:nr.filter(r=>r.causas.includes("Restricción de gerencia")).length,trimPers:perdidos.size,semanales,semCerr:antes.length};
+    ret:nr.filter(r=>r.nR>=2).length,veto:nr.filter(r=>r.veto&&!r.vetoRech).length,vetoRech:rows.filter(r=>r.vetoRech).length,rx:nr.filter(r=>r.causas.includes("Restricción de gerencia")).length,trimPers:perdidos.size,semanales,semCerr:antes.length};
   return {lun,wk,rows,live,T,cambian};
 }
 function bnFechaHora(iso){ const d=new Date(iso), p=n=>String(n).padStart(2,"0"); return `${diaMes(isoLocal(d))} ${p(d.getHours())}:${p(d.getMinutes())}`; }
 function bnVetoTxt(v){ const t=v.m.map(c=>{ const m=MOTIVOS_VETO.find(x=>x[0]===c); return m?m[1]:c; });
   if(v.otra) t.push("Otra: "+v.otra); return t; }
-function bnVotoRes2Txt(vr){ return !vr?"":vr.res==="quorum"?`sin quórum (${vr.s+vr.n} ${vr.s+vr.n===1?"voto":"votos"}; se necesitan 3): queda lo que dicen las reglas`:vr.res==="empate"?`empate ${vr.s} a ${vr.n}: queda lo que dicen las reglas`:vr.res==="S"?`procede el bono ${vr.s} a ${vr.n}`:`no procede el bono ${vr.n} a ${vr.s}`; }
-function bnVotoTxt(r){ const v=r.voto; if(!v) return ""; const g={S:[],N:[],A:[],X:[]};
-  for(const [m,k] of Object.entries(v.votos)) if(g[k]) g[k].push(m);
-  return `Votación${v.tema?` (${v.tema})`:""}: `+["S","N","A","X"].filter(k=>g[k].length).map(k=>`${VOTO_LBL[k].toLowerCase()}: ${g[k].join(", ")}`).join("; ")+`. Resultado: ${bnVotoRes2Txt(r.vr)}`; }
+function bnVotoRes2Txt(vr){ return !vr?"":vr.res==="quorum"?`sin quórum (${vr.f+vr.c} ${vr.f+vr.c===1?"voto":"votos"}; se necesitan 3): el veto no procede`:vr.res==="empate"?`empate ${vr.f} a ${vr.c}: el veto no procede`:vr.res==="V"?`el veto procede ${vr.f} a ${vr.c}`:`el veto no procede ${vr.c} a ${vr.f}`; }
+function bnVotoTxt(r){ const v=r.voto; if(!v||!r.vr) return ""; const g={V:[],C:[],A:[],X:[]};
+  for(const [m,k] of Object.entries(v.votos)) if(g[votoK(k)]) g[votoK(k)].push(m);
+  return `Votación del veto${v.tema?` (${v.tema})`:""}: `+["V","C","A","X"].filter(k=>g[k].length).map(k=>`${VOTO_LBL[k].toLowerCase()}: ${g[k].join(", ")}`).join("; ")+`. Resultado: ${bnVotoRes2Txt(r.vr)}`; }
 function bnDetalle(r){
   const p=[]; if(r.baja) p.push("Baja registrada en la semana");
   const f=r.faltas.filter(x=>!x.j); if(f.length) p.push("Faltas: "+f.map(x=>bnFD(x.d)).join(", "));
@@ -3141,10 +3146,10 @@ function bnFila(r,cerr){
   const vt=r.veto?r.veto.m.map(c=>`<span class="bn-tag" title="${esc(MOTIVOS_VETO.find(x=>x[0]===c)?.[1]||c)}">${c}</span>`).join("")
     +(r.veto.otra?`<span class="bn-tag">Otra: ${esc(r.veto.otra.length>40?r.veto.otra.slice(0,40)+"…":r.veto.otra)}</span>`:"")
     +(r.veto.por?`<span class="bn-mt" style="display:block">Propuesto por ${esc(r.veto.por)}</span>`:""):"";
-  const vbtn=(cerr?(r.veto||r.voto?"":"—"):`<button class="btn bn-b" data-bn="vopen" data-nom="${r.nom}" aria-label="${r.veto?"Editar veto":"Vetar"} a ${r.nom}">${r.veto?"Editar veto":"Vetar"}</button>`
-    +` <button class="btn bn-b" data-bn="topen" data-nom="${r.nom}" aria-label="${r.voto?"Editar votación":"Someter a votación"} el bono de ${r.nom}">${r.voto?"Editar votación":"Votar"}</button>`)
-    +(r.voto?`<span class="bn-mt bn-vt" style="display:block">Votación: procede ${r.vr.s} · no procede ${r.vr.n}${r.vr.res==="quorum"?" · sin quórum":r.vr.res==="empate"?" · empate":""}</span>`:"");
-  const dec=r.rec?`<span class="bn-dec">Recibe${r.porVoto?` · por votación ${r.vr.s} a ${r.vr.n}`:""}</span>`:`<span class="bn-dec no">No recibe · ${esc(r.causas.join(", "))}</span>`
+  const vbtn=(cerr?(r.veto?"":"—"):`<button class="btn bn-b" data-bn="vopen" data-nom="${r.nom}" aria-label="${r.veto?"Editar veto":"Vetar"} a ${r.nom}">${r.veto?"Editar veto":"Vetar"}</button>`
+    +(r.veto?` <button class="btn bn-b" data-bn="topen" data-nom="${r.nom}" aria-label="${r.vr?"Editar votación del veto":"Votar el veto"} a ${r.nom}">${r.vr?"Editar votación":"Votar el veto"}</button>`:""))
+    +(r.vr?`<span class="bn-mt bn-vt" style="display:block">Votación: a favor ${r.vr.f} · en contra ${r.vr.c} · ${r.vetoRech?"el veto no procede":"el veto procede"}</span>`:"");
+  const dec=r.rec?`<span class="bn-dec">Recibe${r.vetoRech?" · veto rechazado en votación":""}</span>`:`<span class="bn-dec no">No recibe · ${esc(r.causas.join(", "))}</span>`
     +`<span class="bn-tr">${!r.rec&&r.tri?(r.tri.ya?`Trimestral ya perdido (sem ${r.tri.sem})`:"Pierde trimestral"):""}</span>`;
   const ap=cerr?(r.apoyo?`Sí${r.apoyo.nota?" · "+esc(r.apoyo.nota):""}`:"—")
     :`<label class="bn-ap"><input type="checkbox" data-bn="apoyo" data-nom="${r.nom}"${r.apoyo?" checked":""}>Apoyo extraordinario</label>`
@@ -3170,17 +3175,17 @@ function bnEdVeto(r){ const v=r.veto||{m:[],otra:"",por:"",evid:""};
     <label class="f">Evidencia<textarea id="bnEvid" maxlength="500">${esc(v.evid)}</textarea></label>
     <p class="bn-err" id="bnErr" role="alert" hidden></p>
     <div class="bn-edact"><button class="btn primary bn-b" data-bn="vsave" data-nom="${r.nom}">Guardar veto</button><button class="btn bn-b" data-bn="cerrar-ed">Cancelar</button>${r.veto?`<button class="btn bn-b" data-bn="vquit" data-nom="${r.nom}">Quitar veto</button>`:""}</div></div>`; }
-function bnEdVoto(r){ const v=r.voto||{votos:{},tema:""}, M=bnMiembros();
-  return `<div class="bn-ed" role="group" aria-label="Votación del bono de ${r.nom}">
-    <p class="bn-q"><b>¿Procede el bono de ${esc(r.nombre)} esta semana?</b><br><span class="hint">Por reglas: ${(b=>b.rec?"recibe":"no recibe · "+esc(b.causas.join(", ")))(bnDecide({...r,voto:null}))}. Votan ${M.length}; el moderador no vota. Decide la mayoría con al menos 3 votos; empate o menos de 3 votos: queda lo que dicen las reglas.</span></p>
-    <label class="f">Motivo del desacuerdo<input type="text" id="bnTema" maxlength="200" value="${esc(v.tema||"")}" placeholder="Por ejemplo: la falta del martes fue por un permiso verbal"></label>
-    <div class="bn-votos">${M.map((m,i)=>`<fieldset class="bn-vto"><legend>${esc(m)}</legend><div class="seg">${["S","N","A","X"].map(k=>`<label class="bn-vop"><input type="radio" name="bnV${i}" value="${k}" data-m="${esc(m)}"${v.votos[m]===k?" checked":""}><span>${VOTO_LBL[k]}</span></label>`).join("")}</div></fieldset>`).join("")}</div>
+function bnEdVoto(r){ const v=r.voto||{votos:{},tema:""}, M=bnMiembros(), ve=r.veto;
+  return `<div class="bn-ed" role="group" aria-label="Votación del veto a ${r.nom}">
+    <p class="bn-q"><b>¿Procede el veto al bono de ${esc(r.nombre)}?</b><br><span class="hint">Motivo: ${esc(bnVetoTxt(ve).join("; "))}${ve.por?` · propuesto por ${esc(ve.por)}`:""}${ve.evid?` · evidencia: ${esc(ve.evid)}`:""}.<br>Votan ${M.length}; el moderador no vota. El veto se aplica con mayoría a favor y al menos 3 votos; con empate o menos de 3 votos no procede. Las faltas y los retardos no se votan: se justifican.</span></p>
+    <label class="f">Comentario de la votación<input type="text" id="bnTema" maxlength="200" value="${esc(v.tema||"")}" placeholder="Opcional: por ejemplo, la evidencia no muestra la fecha"></label>
+    <div class="bn-votos">${M.map((m,i)=>`<fieldset class="bn-vto"><legend>${esc(m)}${ve.por===m?" · propuso el veto":""}</legend><div class="seg">${["V","C","A","X"].map(k=>`<label class="bn-vop"><input type="radio" name="bnV${i}" value="${k}" data-m="${esc(m)}"${votoK(v.votos[m])===k?" checked":""}><span>${VOTO_LBL[k]}</span></label>`).join("")}</div></fieldset>`).join("")}</div>
     <p class="bn-err" id="bnErr" role="alert" hidden></p>
     <div class="bn-edact"><button class="btn primary bn-b" data-bn="tsave" data-nom="${r.nom}">Guardar votación</button><button class="btn bn-b" data-bn="cerrar-ed">Cancelar</button>${r.voto?`<button class="btn bn-b" data-bn="tquit" data-nom="${r.nom}">Quitar votación</button>`:""}</div></div>`; }
 function bnFiltrar(rows){
   const q=norm(bnFlt.q);
   return rows.filter(r=>(!bnFlt.linea||r.linea===bnFlt.linea)&&(!q||r.nom.includes(q)||norm(r.nombre).includes(q))
-    &&(!bnFlt.inc||r.faltas.length||r.ret.length||r.veto||r.voto));
+    &&(!bnFlt.inc||r.faltas.length||r.ret.length||r.veto));
 }
 function bnListaHTML(){
   const C=bnC, cerr=!!C.wk.cerrada, rows=bnFiltrar(C.rows);
@@ -3205,7 +3210,7 @@ function renderComite(foco){
   const tiles=[
     {l:"Evaluadas",v:T.evaluadas,s:`personas activas${ipp.length?` · ${ipp.length} con IPP sin evaluar`:""}`},
     {l:"Reciben",v:T.reciben,s:"Conservan el bono semanal"},
-    {l:"No reciben",v:T.no,s:`Falta ${T.falta} · retardos ${T.ret} · veto ${T.veto}`+(T.voto?` · votación ${T.voto}`:"")+(T.rx?` · restricción ${T.rx}`:"")+(T.porVoto?`<br>${T.porVoto} ${T.porVoto===1?"recibe":"reciben"} por votación`:"")+(T.no?"<br>Una persona puede tener más de una causa":"")},
+    {l:"No reciben",v:T.no,s:`Falta ${T.falta} · retardos ${T.ret} · veto ${T.veto}`+(T.rx?` · restricción ${T.rx}`:"")+(T.vetoRech?`<br>${T.vetoRech} ${T.vetoRech===1?"veto rechazado":"vetos rechazados"} en votación`:"")+(T.no?"<br>Una persona puede tener más de una causa":"")},
     {l:"Trimestrales perdidos",v:T.trimPers,s:`personas distintas en ${bnTrimTxt(bnLun)}`},
     {l:"Bonos semanales perdidos",v:T.semanales,s:`en el trimestre: ${T.semCerr} ${T.semCerr===1?"semana cerrada":"semanas cerradas"} más esta`}];
   const cambio=cerr&&C.cambian.length?`<div class="bn-warn" role="note"><span aria-hidden="true">⚠</span><span><b>La asistencia cambió después de cerrar: ${C.cambian.length} ${C.cambian.length===1?"persona cambiaría":"personas cambiarían"}.</b> La semana conserva la foto del cierre (nóminas: ${C.cambian.slice(0,12).join(", ")}${C.cambian.length>12?"…":""}). Reabre la semana para recalcular con los datos actuales.</span></div>`:"";
@@ -3240,6 +3245,7 @@ function renderComite(foco){
     ${ipp.length?`<section class="panel bn-ipp noprint"><details><summary>Con IPP · no se evalúan (${ipp.length})</summary><ul>${ipp.slice().sort((a,b)=>a.nom<b.nom?-1:1).map(p=>`<li><b>${p.nom}</b> · ${esc(p.nombre)} · ${esc(titleCase(p.areaRH))}</li>`).join("")}</ul></details></section>`:""}
     <footer class="rep-foot"><h4>Reglas del bono</h4><ul>
       <li>Se pierde el bono semanal, y con él el trimestral del trimestre en curso, por una falta injustificada en la semana, dos retardos injustificados en la semana o veto del comité con evidencias de alguno de sus miembros.</li>
+      <li>Un veto puede someterse a votación: se aplica con mayoría a favor y al menos 3 votos; con empate o menos de 3 votos no procede. El moderador no vota. Las faltas y los retardos no se votan: solo dejan de contar si se justifican.</li>
       <li>Faltas: marcas F de la pestaña Asistencia. Retardos: entradas del reloj después de la tolerancia, con la misma regla de la tarjeta de contraste con el reloj. Lo justificado deja de contar.</li>
       <li>Los bonos perdidos van a una bolsa que se reparte al final del trimestre, si se cumple la meta de planta, entre quienes no perdieron su bono o apoyaron extraordinariamente. La app solo cuenta bonos, no dinero.</li>
       <li>El trimestre es el natural del domingo con que cierra la semana. La foto al cerrar no cambia aunque se corrija la asistencia después.</li></ul></footer></div>`;
@@ -3264,8 +3270,8 @@ function bnConfirmar(b,txt,fn){
 }
 /* ----- Excel y PDF para RH ----- */
 function bnPerdidas(C){ return C.rows.filter(r=>!r.rec); }
-function bnVotosHTML(C){ const vts=C.rows.filter(r=>r.voto); if(!vts.length) return "";
-  return `<h2 style="font-size:14px;margin:14px 0 6px">Votaciones del comité</h2><table><thead><tr><th>Nómina</th><th>Nombre</th><th>Votos</th><th>Resultado</th><th>Decisión final</th></tr></thead><tbody>${vts.map(r=>`<tr><td>${r.nom}</td><td>${esc(r.nombre)}</td><td>${esc(Object.entries(r.voto.votos).map(([m,k])=>`${m}: ${VOTO_LBL[k]||k}`).join("; "))}${r.voto.tema?`<br><i>${esc(r.voto.tema)}</i>`:""}</td><td>${esc(bnVotoRes2Txt(r.vr))}</td><td>${r.rec?"Recibe":"No recibe · "+esc(r.causas.join(", "))}</td></tr>`).join("")}</tbody></table>`; }
+function bnVotosHTML(C){ const vts=C.rows.filter(r=>r.vr); if(!vts.length) return "";
+  return `<h2 style="font-size:14px;margin:14px 0 6px">Votaciones de vetos</h2><table><thead><tr><th>Nómina</th><th>Nombre</th><th>Votos</th><th>Resultado</th><th>Decisión final</th></tr></thead><tbody>${vts.map(r=>`<tr><td>${r.nom}</td><td>${esc(r.nombre)}</td><td>${esc(Object.entries(r.voto.votos).map(([m,k])=>`${m}: ${VOTO_LBL[votoK(k)]||k}`).join("; "))}${r.voto.tema?`<br><i>${esc(r.voto.tema)}</i>`:""}</td><td>${esc(bnVotoRes2Txt(r.vr))}</td><td>${r.rec?"Recibe":"No recibe · "+esc(r.causas.join(", "))}</td></tr>`).join("")}</tbody></table>`; }
 async function bnExcel(soloBuf){
   const C=bnCalc(bnLun), S=bnSemTxt(bnLun), cerr=C.wk.cerrada, bor=cerr?"":" · Borrador", T=C.T;
   const wb=new ExcelJS.Workbook(); const F={name:"Arial",size:10}, FB={name:"Arial",size:10,bold:true};
@@ -3277,16 +3283,16 @@ async function bnExcel(soloBuf){
     x.font=F; x.alignment={vertical:"top",wrapText:true}; }
   const ap=wb.addWorksheet("Apoyo extraordinario"); hoja(ap,["Semana","Nómina","Nombre","Área","Puesto","Nota"],[26,9,36,26,32,60]);
   C.rows.filter(r=>r.apoyo).forEach(r=>{ const x=ap.addRow([S.corto+bor,Number(r.nom),r.nombre,areaTtl(r.area),r.puesto,r.apoyo.nota]); x.font=F; x.alignment={vertical:"top",wrapText:true}; });
-  const vts=C.rows.filter(r=>r.voto);
+  const vts=C.rows.filter(r=>r.vr);
   if(vts.length){ const M=[...new Set([...bnMiembros(),...vts.flatMap(r=>Object.keys(r.voto.votos))])];
-    const vs=wb.addWorksheet("Votaciones"); hoja(vs,["Semana","Nómina","Nombre","Área","Motivo del desacuerdo",...M,"Procede","No procede","Resultado","Decisión final"],[26,9,36,22,48,...M.map(()=>16),10,11,44,28]);
-    vts.forEach(r=>{ const x=vs.addRow([S.corto+bor,Number(r.nom),r.nombre,areaTtl(r.area),r.voto.tema,...M.map(m=>VOTO_LBL[r.voto.votos[m]]||"Sin registro"),r.vr.s,r.vr.n,bnVotoRes2Txt(r.vr),r.rec?"Recibe":"No recibe · "+r.causas.join(", ")]);
+    const vs=wb.addWorksheet("Votaciones de vetos"); hoja(vs,["Semana","Nómina","Nombre","Área","Motivo del veto","Propuesto por","Evidencia","Comentario",...M,"A favor","En contra","Resultado","Decisión final"],[26,9,36,22,40,22,48,32,...M.map(()=>18),9,10,32,28]);
+    vts.forEach(r=>{ const x=vs.addRow([S.corto+bor,Number(r.nom),r.nombre,areaTtl(r.area),bnVetoTxt(r.veto).join("; "),r.veto.por,r.veto.evid,r.voto.tema,...M.map(m=>VOTO_LBL[votoK(r.voto.votos[m])]||"Sin registro"),r.vr.f,r.vr.c,bnVotoRes2Txt(r.vr),r.rec?"Recibe":"No recibe · "+r.causas.join(", ")]);
       x.font=F; x.alignment={vertical:"top",wrapText:true}; }); }
   const rs=wb.addWorksheet("Resumen"); rs.columns=[{width:38},{width:70}];
   const L=[["Semana",S.txt],["Estado",cerr?`Cerrada el ${bnFechaHora(cerr.en)}`:"Borrador (semana abierta)"],["Evaluadas",T.evaluadas],["Reciben",T.reciben],["No reciben",T.no],
-    ["No reciben por falta",T.falta],["No reciben por retardos",T.ret],["No reciben por veto",T.veto],["No reciben por votación",T.voto],["Reciben por votación",T.porVoto],["No reciben por restricción de gerencia",T.rx],
+    ["No reciben por falta",T.falta],["No reciben por retardos",T.ret],["No reciben por veto",T.veto],["Vetos rechazados en votación",T.vetoRech],["No reciben por restricción de gerencia",T.rx],
     ["Trimestre",bnTrimTxt(bnLun)],["Trimestrales perdidos en el trimestre (personas)",T.trimPers],["Bonos semanales perdidos en el trimestre",T.semanales],
-    ["Apoyo extraordinario (personas)",C.rows.filter(r=>r.apoyo).length],["Integrantes con voto",bnMiembros().join(", ")],["Moderador (no vota)",bnCfg().moderador],["Casos decididos por votación",C.rows.filter(r=>r.vr&&(r.vr.res==="S"||r.vr.res==="N")).length]];
+    ["Apoyo extraordinario (personas)",C.rows.filter(r=>r.apoyo).length],["Integrantes con voto",bnMiembros().join(", ")],["Moderador (no vota)",bnCfg().moderador],["Vetos sometidos a votación",C.rows.filter(r=>r.vr).length]];
   L.forEach(([a,b])=>{ const x=rs.addRow([a,b]); x.font=F; x.getCell(1).font=FB; x.alignment={vertical:"top",wrapText:true}; x.getCell(2).alignment={horizontal:"left",vertical:"top",wrapText:true}; });
   const buf=await wb.xlsx.writeBuffer();
   if(soloBuf) return buf;
@@ -3326,14 +3332,13 @@ function bnHtmlRH(C){
 /* ----- correo para RH: archivo .eml que Outlook abre como borrador listo para enviar ----- */
 function bnCorreoTxt(C){ const S=bnSemTxt(C.lun), T=C.T, cf=bnCfg(), ses=isoMinus(C.lun,-7), cerr=C.wk.cerrada;
   const asunto=`Comité de bono · ${S.txt} · Resultados${cerr?"":" (borrador)"}`;
-  const causas=[T.falta&&`falta: ${T.falta}`,T.ret&&`retardos: ${T.ret}`,T.veto&&`veto: ${T.veto}`,T.voto&&`votación: ${T.voto}`,T.rx&&`restricción de gerencia: ${T.rx}`].filter(Boolean).join(", ");
+  const causas=[T.falta&&`falta: ${T.falta}`,T.ret&&`retardos: ${T.ret}`,T.veto&&`veto: ${T.veto}`,T.rx&&`restricción de gerencia: ${T.rx}`].filter(Boolean).join(", ");
   const L=["Buenas tardes:","",
     `Les comparto el resultado del comité de bono de productividad de la ${S.txt.replace("Semana","semana").replace(" · "," (")}), revisado en la sesión del lunes ${+ses.slice(8,10)} de ${MESL[+ses.slice(5,7)-1]} de ${ses.slice(0,4)}.`+(cerr?"":" La semana aún no está cerrada: este resultado es un borrador y puede cambiar."),"",
     `• Personas evaluadas: ${T.evaluadas}`,`• Reciben el bono: ${T.reciben}`,`• No reciben el bono: ${T.no}${causas?` (${causas})`:""}`];
-  if(T.porVoto) L.push(`• Reciben el bono por decisión del comité en votación: ${T.porVoto}`);
-  const vts=C.rows.filter(r=>r.voto).length; if(vts) L.push(`• Casos sometidos a votación: ${vts}`);
+  const vts=C.rows.filter(r=>r.vr).length; if(vts) L.push(`• Vetos sometidos a votación: ${vts}${T.vetoRech?` (${T.vetoRech} ${T.vetoRech===1?"rechazado":"rechazados"})`:""}`);
   L.push(`• Pierden el bono trimestral: ${C.rows.filter(r=>!r.rec&&r.tri&&!r.tri.ya).length}`,"",
-    "En el archivo adjunto va el detalle por persona: causa, faltas y retardos con fecha, vetos con su motivo, quién los propuso y la evidencia"+(vts?", y cada votación con el voto de cada integrante":"")+".","",
+    "En el archivo adjunto va el detalle por persona: causa, faltas y retardos con fecha, vetos con su motivo, quién los propuso y la evidencia"+(vts?", y la votación de cada veto con el voto de cada integrante":"")+".","",
     `Integrantes con voto: ${cf.miembros.join(", ")}. Moderador (sin voto): ${cf.moderador}.`,"","Quedo atento a cualquier duda.","","Saludos,",...String(cf.firma||"").split(/\r?\n/));
   return {asunto,texto:L.join("\r\n")};
 }
@@ -3380,18 +3385,18 @@ $("#board").addEventListener("click",e=>{
     if(!v){ er.textContent="Escribe una nota corta, por ejemplo: permiso verbal del supervisor."; er.hidden=false; $("#bnJin").focus(); return; }
     bnGuardarJust(b.dataset.k,v); bnEd=null; return renderComite(); }
   if(a==="vopen") return bnAbrirEd({tipo:"veto",nom:b.dataset.nom});
-  if(a==="topen") return bnAbrirEd({tipo:"voto",nom:b.dataset.nom});
+  if(a==="topen"){ if(!bnLoad(bnLun).veto[b.dataset.nom]) return toast("Primero registra el veto: solo los vetos se votan"); return bnAbrirEd({tipo:"voto",nom:b.dataset.nom}); }
   if(a==="tsave"){ const votos={}; document.querySelectorAll('#board .bn-votos input[type=radio]:checked').forEach(x=>{ votos[x.dataset.m]=x.value; });
     const er=$("#bnErr"); if(!Object.keys(votos).length){ er.textContent="Marca el voto de al menos un integrante."; er.hidden=false; return; }
     const w=bnLoad(bnLun); w.voto[b.dataset.nom]={votos,tema:$("#bnTema").value.trim(),en:new Date().toISOString()}; bnSave(bnLun,w); bnEd=null;
-    const vr=bnVotoRes({votos}); toast(`Votación guardada: ${bnVotoRes2Txt(vr)}`);
+    toast(`Votación guardada: ${bnVotoRes2Txt(bnVotoRes({votos}))}`);
     return renderComite(`[data-bn="topen"][data-nom="${b.dataset.nom}"]`); }
   if(a==="tquit"){ const w=bnLoad(bnLun); delete w.voto[b.dataset.nom]; bnSave(bnLun,w); bnEd=null; return renderComite(`[data-bn="topen"][data-nom="${b.dataset.nom}"]`); }
   if(a==="vsave"){ const m=[...document.querySelectorAll('#board input[name="bnMot"]:checked')].map(x=>x.value), otra=$("#bnOtra").value.trim(), er=$("#bnErr");
     if(!m.length&&!otra){ er.textContent="Elige al menos un motivo o escribe otro motivo."; er.hidden=false; return; }
     const w=bnLoad(bnLun); w.veto[b.dataset.nom]={m,otra,por:$("#bnPor").value,evid:$("#bnEvid").value.trim()}; bnSave(bnLun,w); bnEd=null;
     return renderComite(`[data-bn="vopen"][data-nom="${b.dataset.nom}"]`); }
-  if(a==="vquit"){ const w=bnLoad(bnLun); delete w.veto[b.dataset.nom]; bnSave(bnLun,w); bnEd=null; return renderComite(`[data-bn="vopen"][data-nom="${b.dataset.nom}"]`); }
+  if(a==="vquit"){ const w=bnLoad(bnLun); delete w.veto[b.dataset.nom]; delete w.voto[b.dataset.nom]; bnSave(bnLun,w); bnEd=null; return renderComite(`[data-bn="vopen"][data-nom="${b.dataset.nom}"]`); }
   if(a==="cerrar-ed") return bnCerrarEd();
 });
 $("#board").addEventListener("change",e=>{
