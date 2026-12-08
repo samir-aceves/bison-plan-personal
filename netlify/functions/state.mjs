@@ -1,13 +1,14 @@
 // Estado compartido: un solo documento { v, at, data } donde data guarda las claves pp.* de la app.
 // GET  /api/state?v=N  -> 204 si no hay cambios desde la versión N; si no, el documento completo.
 // POST /api/state      -> { set:{clave:valor}, del:[clave], replace:{...}, v:N }  (captura y dueño)
+//   Las claves pp.dir.* (gerencia) las leen todos y solo las escribe el dueño (o captura si no hay rol dueño).
 //   Las claves pp.own.* son privadas del dueño: GET no las entrega a otros roles; set/del de esas claves da 403
 //   a quien no es dueño; replace de captura conserva las pp.own.* que ya existen y ignora las que traiga.
 //   v = versión que el cliente tenía al armar el cambio. Si no es la inmediata anterior, la respuesta trae
 //   stale:true y el cliente descarga el estado completo. La respuesta siempre trae { v, at, idx } con los
 //   índices de días recalculados aquí (idx.pp.dates, idx.pp.asisDates, idx.pp.relojDates).
 // Antes del primer cambio de cada día se guarda una copia en snap/AAAA-MM-DD.
-import { verify, json, configured, noConfig, LOCAL_KEYS, esClaveDueno, sinClavesDueno, puedeEscribir } from "../lib/auth.mjs";
+import { verify, json, configured, noConfig, LOCAL_KEYS, esClaveDueno, sinClavesDueno, puedeEscribir, esClaveDir, puedeDir, duenoActivo } from "../lib/auth.mjs";
 import { store, EMPTY } from "../lib/store.mjs";
 import { recalcIdx } from "../lib/indices.mjs";
 
@@ -24,7 +25,8 @@ export default async (req) => {
     const st = (await s.get("state", { type: "json" })) || EMPTY();
     const v = new URL(req.url).searchParams.get("v");
     if (v !== null && Number(v) === st.v) return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
-    return json(who.r === "owner" ? st : { ...st, data: sinClavesDueno(st.data) });
+    const own = duenoActivo();
+    return json(who.r === "owner" ? { ...st, own } : { ...st, own, data: sinClavesDueno(st.data) });
   }
 
   if (req.method === "POST") {
@@ -37,13 +39,17 @@ export default async (req) => {
     const tocaDueno = (body.set && typeof body.set === "object" && Object.keys(body.set).some(esClaveDueno)) ||
       (Array.isArray(body.del) && body.del.some(esClaveDueno));
     if (!dueno && tocaDueno) return json({ error: "Esas claves son privadas del dueño: tu acceso no puede guardarlas ni borrarlas" }, 403);
+    const dir = puedeDir(who);
+    const tocaDir = (body.set && typeof body.set === "object" && Object.keys(body.set).some(esClaveDir)) ||
+      (Array.isArray(body.del) && body.del.some(esClaveDir));
+    if (!dir && tocaDir) return json({ error: "Esa lista la cambia solo el dueño: tu acceso puede verla pero no modificarla" }, 403);
     const st = (await s.get("state", { type: "json" })) || EMPTY();
     const dia = new Date().toISOString().slice(0, 10);
     if (st.v > 0 && !(await s.getMetadata(`snap/${dia}`))) await s.setJSON(`snap/${dia}`, st);
     if (body.replace && typeof body.replace === "object") {
-      const propias = dueno ? {} : Object.fromEntries(Object.entries(st.data || {}).filter(([k]) => esClaveDueno(k)));
+      const propias = Object.fromEntries(Object.entries(st.data || {}).filter(([k]) => (!dueno && esClaveDueno(k)) || (!dir && esClaveDir(k))));
       st.data = propias;   // captura conserva las privadas del dueño; el dueño reemplaza todo
-      for (const [k, v] of Object.entries(body.replace)) if (valida(k, v) && (dueno || !esClaveDueno(k))) st.data[k] = v;
+      for (const [k, v] of Object.entries(body.replace)) if (valida(k, v) && (dueno || !esClaveDueno(k)) && (dir || !esClaveDir(k))) st.data[k] = v;
     }
     if (body.set && typeof body.set === "object") for (const [k, v] of Object.entries(body.set)) if (valida(k, v)) st.data[k] = v;
     if (Array.isArray(body.del)) for (const k of body.del) if (typeof k === "string") delete st.data[k];

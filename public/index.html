@@ -141,6 +141,7 @@ section.line{background:var(--panel);border:1px solid var(--rule);border-radius:
 .chip.OFF{background:repeating-linear-gradient(135deg,var(--soft) 0 4px,transparent 4px 8px);border-style:dashed;color:var(--muted)}
 .chip.OFF .n{text-decoration:line-through}
 .chip .h{position:absolute;top:-6px;right:-6px;font-family:var(--cond);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel);border-radius:8px;padding:0 5px;line-height:15px}
+.chip .nv.rx{background:var(--err)}
 .chip .nv{position:absolute;top:-8px;left:-6px;font-size:12px;font-weight:600;letter-spacing:0;line-height:15px;background:var(--ok);color:var(--panel);border-radius:6px;padding:0 4px;line-height:13px}
 .chip .nr{position:absolute;top:2px;left:2px;font-size:12px;font-weight:600;line-height:14px;background:var(--muted);color:var(--panel);border-radius:6px;padding:0 4px;white-space:nowrap}
 .chip.rj0{padding-top:17px}
@@ -901,7 +902,7 @@ body.booting>header.top,body.booting>.toolbar,body.booting>.layout{display:none!
   function iniciar(a,st){
     Object.keys(localStorage).filter(k=>k.startsWith("pp.")&&!LOCAL.has(k)).forEach(k=>localStorage.removeItem(k));
     Object.entries(st.data||{}).forEach(([k,v])=>{ if(!LOCAL.has(k)) localStorage.setItem(k,v); });
-    window.PP_SERVER={token:a.token,role:a.role,v:st.v,at:st.at};
+    window.PP_SERVER={token:a.token,role:a.role,v:st.v,at:st.at,own:st.own};
     $("#auth").hidden=true; document.body.classList.remove("booting");
     const s=document.createElement("script"); s.textContent=$("#app-main").textContent; document.body.appendChild(s);
   }
@@ -942,10 +943,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.4";
+const APP_VERSION = "3.5";
 const APP_FECHA = "2026-12-08";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.5","2026-12-08","Lista de personal sin tiempo extra ni bono (Plantilla y vacantes): la ven todos y solo el dueño la cambia. Quien está en la lista no se puede marcar en tiempo extra (con clic, arrastre, Toda el área o la línea, Pegar nóminas, Completar o Pasar a tiempo extra ni en las áreas que siempre entran); sí en tiempo normal o permuta. Su ficha lleva la etiqueta SIN TE, la regla de departamento completo no la exige y si ya estaba en tiempo extra en un plan aparece un error que bloquea el folio con botón para quitarla. En el Comité de bono sale como No recibe por restricción de gerencia."],
   ["3.4","2026-12-08","Plan del día: quien tiene horario de noche (entra a las 19:00) se ve en otra ficha, oscura, con una franja del color de su modalidad (tiempo extra, permuta o tiempo normal) y la etiqueta Noche. El resumen del día cuenta cuántos van de noche y el botón del horario nocturno lleva su muestra de color. Otros horarios de día distintos al del día muestran la hora de entrada. Carga del Detalle de asistencia: si el archivo trae el día de hoy no se importa, porque el día aún no termina; llega completo con el siguiente archivo. Áreas en tipo oración y con tilde (Corte láser, Almacén). Las fichas muestran el apellido completo cuando empieza con De, Del o La (De Luna, De la Cruz). La nota de las vacantes ya no dice hasta cuándo estuvo ocupada, porque RH deja en ese renglón faltas de otras personas."],
   ["3.3","2026-12-04","Carga del Detalle de asistencia: cuando RH cambia faltas de días ya cargados, el aviso dice de quién son si coinciden exactamente con las que la app tiene de otra persona (por ejemplo, alguien que ya es baja), porque RH lleva la asistencia por renglón y al mover a la gente no mueve sus faltas. Se corrigió el aviso que decía que el puesto estaba vacante cuando en realidad la persona cambió de renglón. Esas faltas siguen sin importarse."],
   ["3.2","2026-12-03","Nueva pestaña Máquinas: mapa de Habilitado 1 y 2 para asignar el personal a cada máquina en el turno de día (07:00 a 19:00) o de noche (19:00 a 07:00). El personal disponible sale del Plan del día (el horario de noche lo define) y la Asistencia (quien tiene falta, incapacidad, vacación o permiso no se puede asignar). Se arrastra la ficha a la máquina o se toca la ficha y luego la máquina; una persona puede cubrir dos máquinas y queda marcada. Indicadores de máquinas activas, cubiertas, personas que faltan, prioritarias sin cubrir y personal sin asignar. Catálogo de máquinas editable (personas requeridas, caída con motivo y fecha, prioritaria). Revisión antes de guardar con errores que bloquean y avisos, copiar la asignación de otro día e impresión del turno."],
@@ -1025,6 +1027,8 @@ const isoLocal = t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()
 const LOCAL_KEYS = new Set(["pp.lastDate","pp.view","pp.lbl","pp.seenVer","pp.lastBackup"]);
 const SRV = window.PP_SERVER || null;            // lo define el arranque de la versión Netlify
 const READONLY = !!(SRV && SRV.role==="view");   // captura y dueño escriben; consulta solo lee
+// lista de gerencia sin tiempo extra ni bono: la ven todos; la cambia el dueño (o captura si no existe el rol dueño)
+const PUEDE_DIR = !READONLY && (!SRV || SRV.role==="owner" || SRV.own===false);
 const ROL_TXT = {edit:"Captura",view:"Consulta",owner:"Dueño"};
 const store = {
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -1054,6 +1058,9 @@ let brushA = "F";
 let lblMode = store.get("pp.lbl","nombre");
 let vacs = store.get("pp.vac",null);
 let posB = store.get("pp.posBaja",{});
+let restr = store.get("pp.dir.restr",{}) || {};   // {nómina:{desde}}: sin tiempo extra ni bono por decisión de gerencia
+const sinTE = n=>!!restr[pad4(n)];
+const avisoRestr = n=>`${n} no es elegible para tiempo extra (restricción de gerencia). Se puede marcar en tiempo normal o permuta.`;
 let ipp = [];
 let asisDay = {};
 let relojDay = {}, relojMeta = null;   // checadas del reloj del día elegido y datos de la última carga
@@ -1285,6 +1292,7 @@ function enforceUnico(announce){
 function paint(nom, mode){ // mode: "set" | "clear"
   if(mode==="clear"||brushM==="CLR"){delete plan.assign[nom];return true}
   if(byNom[nom]&&!vigente(byNom[nom])) return false;   // aún no ingresa ese día
+  if(brushM==="TE"&&sinTE(nom)) return "restr";          // restricción de gerencia: sin tiempo extra
   plan.assign[nom] = brushM==="OFF"? {m:"OFF"} : {m:brushM,h:brushH};
   return true;
 }
@@ -1293,6 +1301,8 @@ function sameAsBrush(a){return a && a.m===brushM && (brushM==="OFF"||a.h===brush
 function toggleGroup(list){
   if(brushM==="CLR"){list.forEach(p=>delete plan.assign[p.nom]);return commit()}
   list=list.filter(vigente);   // quien aún no ingresa ese día no se marca
+  const rx=brushM==="TE"?list.filter(p=>sinTE(p.nom)):[]; if(rx.length) list=list.filter(p=>!sinTE(p.nom));
+  if(rx.length) setTimeout(()=>toast(`${rx.map(p=>p.nom).join(", ")} no ${rx.length>1?"son elegibles":"es elegible"} para tiempo extra (restricción de gerencia): no se ${rx.length>1?"marcaron":"marcó"}.`),0);
   const targets = brushM==="OFF"? list : list.filter(p=>!plan.assign[p.nom]||plan.assign[p.nom].m!=="OFF");
   const all = targets.length && targets.every(p=>sameAsBrush(plan.assign[p.nom]));
   targets.forEach(p=>paint(p.nom, all?"clear":"set"));
@@ -1311,7 +1321,7 @@ function autoInclude(){
   const m=["TE","PER","TN"].sort((x,y)=>(cm[y]||0)-(cm[x]||0))[0];
   const cuenta={}; act.filter(a=>a.m===m).forEach(a=>cuenta[a.h]=(cuenta[a.h]||0)+1);
   const h=dayCfg().unico?brushH:Object.entries(cuenta).sort((x,y)=>y[1]-x[1])[0][0];
-  fijos.forEach(p=>{const a=plan.assign[p.nom]; if(!a||a.auto) plan.assign[p.nom]={m,h,auto:true}});
+  fijos.forEach(p=>{const a=plan.assign[p.nom]; if(!a||a.auto){ if(m==="TE"&&sinTE(p.nom)){ if(a) delete plan.assign[p.nom]; return; } plan.assign[p.nom]={m,h,auto:true}; }});
 }
 function commit(){autoInclude();savePlan();render()}
 
@@ -1376,7 +1386,7 @@ function renderBoard(){
         const hit = q && coincide(p,q);
         const dim = q && !hit;
         const hb = asis ? (ac?`<span class="h">${ac}</span>`:"") : noc ? `<span class="h hn">Noche</span>` : (!dayCfg().unico&&a&&a.m!=="OFF"&&a.h!==defH? `<span class="h" title="Sale a las ${esc(horPlan(a.h)?.label.slice(-5)||"")}">${esc(horPlan(a.h)?.label.slice(0,5)||"?")}</span>`:"");
-        const nv = newSet.has(p.nom)? `<span class="nv">NUEVO</span>`:"";
+        const nv = newSet.has(p.nom)? `<span class="nv">NUEVO</span>` : (!asis&&sinTE(p.nom)? `<span class="nv rx" title="Sin tiempo extra ni bono: restricción de gerencia">SIN TE</span>`:"");
         let rjT="", nr="";
         if(rjOn){ const r=relojAjusta(p.nom);
           if(r) rjT = r[3] ? ` · sin checada de entrada, salió ${r[1]}` : r[1] ? ` · entró ${r[0]}, salió ${r[1]}` : ` · entró ${r[0]}, sin checada de salida`;
@@ -1407,7 +1417,7 @@ function ruleAreaBad(list){
   if(cfg.completo==="off") return false;
   const hasTE=list.some(p=>plan.assign[p.nom]?.m==="TE");
   if(!hasTE) return false;
-  return !list.filter(vigente).every(p=>{const m=plan.assign[p.nom]?.m;return m==="TE"||m==="OFF"});
+  return !list.filter(vigente).every(p=>{const m=plan.assign[p.nom]?.m;return m==="TE"||m==="OFF"||sinTE(p.nom)});
 }
 const folioValido=()=>Number.isInteger(plan.folio)&&plan.folio>=1;
 function evalRules(){
@@ -1420,7 +1430,7 @@ function evalRules(){
     if(incompletas.length){
       const lvl = cfg.completo==="block"?"err":"warn";
       incompletas.forEach(([k,l])=>{
-        const falt=l.filter(vigente).filter(p=>{const m=plan.assign[p.nom]?.m;return m!=="TE"&&m!=="OFF"});
+        const falt=l.filter(vigente).filter(p=>{const m=plan.assign[p.nom]?.m;return m!=="TE"&&m!=="OFF"&&!sinTE(p.nom)});
         const nper=falt.filter(p=>plan.assign[p.nom]?.m==="PER").length;
         out.push({lvl,html:`<strong>${esc(titleCase(k))}</strong> va incompleta en tiempo extra: faltan ${falt.length} (${falt.map(p=>p.nom+(newSet.has(p.nom)?" nuevo":"")).join(", ")}). Márcalos o ponlos como no disponibles.`+(nper?` El botón no cambia a ${nper} en permuta: ${nper>1?"cámbialas":"cámbiala"} a mano si deben ir en tiempo extra.`:""),fix:k});
       });
@@ -1441,6 +1451,8 @@ function evalRules(){
   if(tipo==="descanso"&&n) out.push({lvl:"warn",html:"Este día está configurado como descanso."});
   const aun=Object.keys(plan.assign).filter(k=>byNom[k]&&!vigente(byNom[k]));
   if(aun.length) out.push({lvl:"warn",html:`<strong>${aun.length} persona(s) marcadas aún no ingresaban en esta fecha</strong> (${aun.map(k=>k+", ingresa el "+fCorta(altaDe[k])).join("; ")}). No salen en el folio ni en las hojas de firma.`,drop:aun.join(",")});
+  const rxTE=Object.entries(plan.assign).filter(([n,a])=>a.m==="TE"&&sinTE(n)).map(([n])=>n);
+  if(rxTE.length) out.push({lvl:"err",html:`<strong>${rxTE.length===1?"1 persona sin derecho a tiempo extra está marcada":rxTE.length+" personas sin derecho a tiempo extra están marcadas"} en tiempo extra</strong> (${rxTE.join(", ")}): restricción de gerencia. Quítalas o pásalas a tiempo normal o permuta.`,drop:rxTE.join(",")});
   // un día pasado nunca bloquea: el folio ya se entregó y debe poder volver a descargarse
   if(fecha<hoyISO()) out.forEach(r=>{if(r.lvl==="err") r.lvl="warn"});
   // estos dos errores dejarían el folio mal armado, también en días pasados
@@ -1524,6 +1536,13 @@ const AREAS_ORD = ()=>{ const ks=new Set([...people.map(p=>p.area),...(vacs||[])
   return [...ks].sort((a,b)=>{const la=LINE_ORDER.indexOf(AREA_MAP[a]?.linea||"Sin línea asignada"),lb=LINE_ORDER.indexOf(AREA_MAP[b]?.linea||"Sin línea asignada");
     return la-lb || FOLIO_ORDER.indexOf(AREA_MAP[a]?.folio)-FOLIO_ORDER.indexOf(AREA_MAP[b]?.folio) || a.localeCompare(b);}); };
 const areaTtl = k=> AREA_MAP[k]?.folio==="PT"?"Almacén PT":titleCase(k);
+function restrCard(){
+  const l=Object.entries(restr).sort((a,b)=>a[0].localeCompare(b[0]));
+  return `<div class="card"><h4>Sin tiempo extra ni bono · ${l.length}</h4>
+    ${l.length?`<div class="tblwrap"><table class="tbl"><tr><th>Nómina</th><th>Nombre</th><th>Área</th><th>Puesto</th><th>Desde</th>${PUEDE_DIR?"<th></th>":""}</tr>${l.map(([n,x])=>{const p=byNom[n];return `<tr><td>${n}</td><td>${esc(p?p.nombre:"(ya no está activa: baja o IPP)")}</td><td>${esc(p?areaTtl(p.area):"")}</td><td>${esc(p?.puesto||"")}</td><td>${esc(x.desde?fCorta(x.desde):"")}</td>${PUEDE_DIR?`<td><button class="btn small" data-act="delrx" data-nom="${n}">Quitar de la lista</button></td>`:""}</tr>`}).join("")}</table></div>`:`<p class="hint">Nadie en la lista.</p>`}
+    ${PUEDE_DIR?`<div class="addrow"><label>Nóminas<input id="rxNoms" inputmode="numeric" size="28" placeholder="1375, 3073, 5455"></label><button class="btn" data-act="addrx">Agregar a la lista</button></div>`:""}
+    <p class="note" id="rxMsg">No se pueden marcar en tiempo extra (sí en tiempo normal o permuta) y en el comité salen como "No recibe" por restricción de gerencia. ${PUEDE_DIR?"Puedes pegar varias nóminas a la vez.":"Solo el dueño puede cambiar esta lista."}</p></div>`;
+}
 function renderPlantilla(){
   const f30=faltasRango(30);
   const occ={}, vac={}, pbc={}, hoy=hoyISO(), ah=p=>areaDe(p,hoy).area;
@@ -1570,6 +1589,7 @@ function renderPlantilla(){
      <div class="addrow editonly"><label>Área<select id="nvArea">${opts}</select></label><label>Puesto<input id="nvPuesto" list="dlPuestos" placeholder="Soldador"></label><label>Nota<input id="nvNota" placeholder="Opcional"></label><button class="btn" data-act="addvac">Agregar vacante</button></div>
      <datalist id="dlPuestos">${puestos.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
      <p class="note">Las vacantes del archivo se reemplazan cada vez que cargas uno nuevo. Las que agregas a mano se quedan hasta que las quites.</p></div>
+   ${restrCard()}
    <div class="card"><h4>Posibles bajas · ${pbl.length}</h4>
      ${pbl.length?`<div class="tblwrap"><table class="tbl"><tr><th>Nómina</th><th>Nombre</th><th>Área</th><th>Puesto</th><th class="r">Faltas 30 días</th><th>Motivo</th><th>Desde</th><th></th></tr>${pbl.map(([n,b])=>{const p=byNom[n];return `<tr><td>${n}</td><td>${esc(p?p.nombre:"(ya no activo)")}</td><td>${esc(p?areaTtl(ah(p)):"")}</td><td>${esc(p?.puesto||"")}</td><td class="r">${(f30[n]||[]).length||""}</td><td>${esc(b.motivo)}${b.nota?`<br><span class="hint">${esc(b.nota)}</span>`:""}</td><td>${b.fecha}</td><td><button class="btn small editonly" data-act="delpb" data-nom="${n}">Quitar marca</button></td></tr>`}).join("")}</table></div>`:`<p class="hint">Nadie marcado como posible baja.</p>`}
      <div class="addrow editonly"><label>Nómina<input id="pbNom" inputmode="numeric" size="7" placeholder="5163"></label><label>Motivo<select id="pbMot"><option>Reincidencia en faltas</option><option>Abandono de trabajo</option><option>Avisó que se va</option><option>Desempeño</option><option>Otro</option></select></label><label>Nota<input id="pbNota" placeholder="Opcional"></label><button class="btn" data-act="addpb">Marcar posible baja</button></div>
@@ -1645,7 +1665,7 @@ $("#board").addEventListener("pointerdown",e=>{
   if(view==="asis"){ const mode=sameA(nom)?"clear":"set"; dragging={mode,touched:new Set([nom]),asis:true}; paintA(nom,mode); commitA(); return; }
   const mode = sameAsBrush(plan.assign[nom])?"clear":"set";
   dragging={mode,touched:new Set([nom])};
-  if(paint(nom,mode)===false) return toast(avisoAlta(byNom[nom]));
+  const pr=paint(nom,mode); if(pr===false) return toast(avisoAlta(byNom[nom])); if(pr==="restr") return toast(avisoRestr(nom));
   commit(); avisoAuto(nom);
 });
 // la ficha de un área "siempre incluida" vuelve sola: se explica cómo excluirla
@@ -1655,7 +1675,7 @@ $("#board").addEventListener("pointerover",e=>{
   if(c&&!dragging) showTip(c,e);
   if(!dragging||dragging.mov||!c||dragging.touched.has(c.dataset.nom)) return;
   dragging.touched.add(c.dataset.nom);
-  if(dragging.asis){ paintA(c.dataset.nom,dragging.mode); commitA(); } else { paint(c.dataset.nom,dragging.mode); commit(); }
+  if(dragging.asis){ paintA(c.dataset.nom,dragging.mode); commitA(); } else { if(paint(c.dataset.nom,dragging.mode)==="restr") toast(avisoRestr(c.dataset.nom)); commit(); }
 });
 $("#board").addEventListener("pointerout",e=>{if(e.target.closest(".chip"))$("#tip").style.display="none"});
 const areaBajo=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#board .area[data-areak]")||null;
@@ -1700,7 +1720,7 @@ $("#board").addEventListener("keydown",e=>{
   const c=e.target.closest(".chip"); if(!c||READONLY||(e.key!=="Enter"&&e.key!==" ")) return;
   e.preventDefault(); const nom=c.dataset.nom;
   if(modoMov()){ openMov(nom); return; }
-  if(view==="asis"){ paintA(nom,sameA(nom)?"clear":"set"); commitA(); } else { if(paint(nom,sameAsBrush(plan.assign[nom])?"clear":"set")===false) toast(avisoAlta(byNom[nom])); commit(); avisoAuto(nom); }
+  if(view==="asis"){ paintA(nom,sameA(nom)?"clear":"set"); commitA(); } else { const pr=paint(nom,sameAsBrush(plan.assign[nom])?"clear":"set"); if(pr===false) toast(avisoAlta(byNom[nom])); else if(pr==="restr") toast(avisoRestr(nom)); commit(); avisoAuto(nom); }
   requestAnimationFrame(()=>document.querySelector(`.chip[data-nom="${nom}"]`)?.focus());
 });
 $("#board").addEventListener("click",e=>{
@@ -1804,6 +1824,11 @@ function pageAction(b){
     vacs=(vacs||[]).concat({id:"m"+Date.now().toString(36),area:$("#nvArea").value,puesto,origen:"manual",desde:hoyISO(),nota:$("#nvNota").value.trim()}); store.set("pp.vac",vacs); toast("Vacante agregada"); }
   if(a==="retmov"){ const r=setMov(b.dataset.nom,hoyISO(),null); if(r) toast(`${b.dataset.nom} regresó a su área de RH desde ${fCorta(hoyISO())}.`+notaQuit(r)); }
   if(a==="cancprog"){ if(cancelaProg(b.dataset.nom,b.dataset.desde)) toast("Movimiento programado cancelado"); }
+  if(a==="addrx"&&PUEDE_DIR){ const ns=[...new Set(($("#rxNoms").value.match(/\d{1,5}/g)||[]).map(pad4))];
+    if(!ns.length){ $("#rxMsg").innerHTML=`<strong style="color:var(--err)">Escribe una o varias nóminas.</strong>`; $("#rxNoms").focus(); return; }
+    const hoy=hoyISO(); ns.forEach(n=>{ if(!restr[n]) restr[n]={desde:hoy}; }); store.set("pp.dir.restr",restr);
+    const fuera=ns.filter(n=>!byNom[n]); toast(`${ns.length===1?"1 nómina agregada":ns.length+" nóminas agregadas"} a la lista`+(fuera.length?`. ${fuera.join(", ")} ya no ${fuera.length>1?"están activas":"está activa"}; queda en la lista por si regresa.`:"")); }
+  if(a==="delrx"&&PUEDE_DIR){ delete restr[b.dataset.nom]; store.set("pp.dir.restr",restr); toast(`${b.dataset.nom} quitado de la lista`); }
   if(a==="delpb"){ delete posB[b.dataset.nom]; store.set("pp.posBaja",posB); toast("Marca quitada"); }
   if(a==="rjpb"){ const n=b.dataset.nom; if(READONLY||!byNom[n]) return;
     const m=store.get("pp.relojMeta",null); posB[n]={motivo:"Sin checadas en el reloj",nota:m&&m.cubre?`Del ${diaMes(m.cubre[0])} al ${diaMes(m.cubre[1])} sin checadas`:"",fecha:hoyISO()};
@@ -1821,14 +1846,14 @@ function showTip(c,e){const t=$("#tip");t.textContent=c.dataset.nom+" · "+c.dat
   const r=c.getBoundingClientRect();t.style.left=Math.min(r.left,innerWidth-270)+"px";t.style.top=(r.bottom+6)+"px"}
 
 $("#checks").addEventListener("click",e=>{const t=e.target.closest("[data-tote]");if(!t)return;
-  t.dataset.tote.split(",").forEach(n=>{const a=plan.assign[n]; if(a&&a.m==="TN") a.m="TE";});commit();toast("Pasadas a Tiempo extra")});
+  const rx=[]; t.dataset.tote.split(",").forEach(n=>{const a=plan.assign[n]; if(a&&a.m==="TN"){ if(sinTE(n)) rx.push(n); else a.m="TE"; }});commit();toast("Pasadas a Tiempo extra"+(rx.length?`. Sin tiempo extra por restricción de gerencia (se quedan en tiempo normal): ${rx.join(", ")}.`:""))});
 $("#checks").addEventListener("click",e=>{const d=e.target.closest("[data-drop]");if(!d)return;
   d.dataset.drop.split(",").forEach(n=>delete plan.assign[n]);commit();toast("Quitadas del plan")});
 $("#checks").addEventListener("click",e=>{const b=e.target.closest("[data-fix]");if(!b)return;
   const h=dayCfg().unico?brushH:(Object.values(plan.assign).find(a=>a.m==="TE")?.h||brushH);
   // solo pasa a tiempo extra a quien está en tiempo normal o sin marca; permuta y no disponible no se tocan
   let n=0, per=0;
-  people.filter(p=>p.area===b.dataset.fix&&vigente(p)).forEach(p=>{const a=plan.assign[p.nom];
+  people.filter(p=>p.area===b.dataset.fix&&vigente(p)&&!sinTE(p.nom)).forEach(p=>{const a=plan.assign[p.nom];
     if(!a){plan.assign[p.nom]={m:"TE",h};n++}
     else if(a.m==="TN"){plan.assign[p.nom]={m:"TE",h:a.h||h};n++}
     else if(a.m==="PER") per++;});
@@ -1870,13 +1895,14 @@ function nominasDeTexto(txt){
 }
 $("#pasteGo").addEventListener("click",()=>{
   const toks=nominasDeTexto($("#pasteTxt").value);
-  const ok=[],bad=[],ipps=[],bajas=[],nov=[];
+  const ok=[],bad=[],ipps=[],bajas=[],nov=[],rx=[];
   const asis=view==="asis";
   if(!asis&&brushM==="MOV"){ $("#pasteMsg").textContent="Elige otro modo de marcado (por ejemplo Tiempo extra) para pegar nóminas."; return; }
-  toks.forEach(n=>{if(byNom[n]){ if(asis) paintA(n,brushA==="CLR"?"clear":"set"); else if(paint(n,brushM==="CLR"?"clear":"set")===false){ nov.push(n); return; } ok.push(n)}
+  toks.forEach(n=>{if(byNom[n]){ if(asis) paintA(n,brushA==="CLR"?"clear":"set"); else { const pr=paint(n,brushM==="CLR"?"clear":"set"); if(pr===false){ nov.push(n); return; } if(pr==="restr"){ rx.push(n); return; } } ok.push(n)}
     else if(ipp.some(x=>x.nom===n)) ipps.push(n); else if(bajasIdx().has(n)) bajas.push(n); else bad.push(n)});
   if(asis) commitA(); else commit();
-  const avs=[]; if(nov.length) avs.push(`Aún no ingresan ese día y no se marcaron: ${nov.map(n=>n+" (ingresa el "+fCorta(altaDe[n])+")").join(", ")}.`);
+  const avs=[]; if(rx.length) avs.push(`Sin tiempo extra por restricción de gerencia, no se marcaron: ${rx.join(", ")}.`);
+  if(nov.length) avs.push(`Aún no ingresan ese día y no se marcaron: ${nov.map(n=>n+" (ingresa el "+fCorta(altaDe[n])+")").join(", ")}.`);
   if(ipps.length) avs.push(`${ipps.join(", ")} ${ipps.length>1?"tienen":"tiene"} IPP y no ${ipps.length>1?"aparecen":"aparece"} en el tablero.`);
   if(bajas.length) avs.push(`${bajas.join(", ")} ${bajas.length>1?"son bajas":"es baja"} y ya no ${bajas.length>1?"están":"está"} en la plantilla.`);
   if(bad.length) avs.push(`No están en la base: ${bad.join(", ")}.`);
@@ -3029,7 +3055,7 @@ function bnLive(lun,wk){
 }
 function bnDecide(r){
   r.nF=r.faltas.filter(f=>!f.j).length; r.nR=r.ret.filter(f=>!f.j).length;
-  r.causas=[]; if(r.nF>=1) r.causas.push("Falta"); if(r.nR>=2) r.causas.push(`${r.nR} retardos`); if(r.veto) r.causas.push("Veto");
+  r.causas=[]; if(r.nF>=1) r.causas.push("Falta"); if(r.nR>=2) r.causas.push(`${r.nR} retardos`); if(r.veto) r.causas.push("Veto"); if(sinTE(r.nom)) r.causas.push("Restricción de gerencia");
   r.rec=!r.causas.length; return r;
 }
 const bnLimpia=r=>bnDecide({nom:r.nom,nombre:r.nombre,linea:r.linea,area:r.area,puesto:r.puesto,baja:r.baja,faltas:[],ret:[],ipv:{I:[],P:[],V:[]},veto:null,apoyo:null});
@@ -4202,7 +4228,7 @@ function aplicarEstado(st){
   Object.entries(SYNC.pending).forEach(([k,v])=>{ try{localStorage.setItem(k,v)}catch(e){} });   // cambios locales que aún no se suben
   SYNC.v=st.v; SYNC.at=st.at;
   cfg=Object.assign(structuredClone(DEFAULT_CFG),store.get("pp.cfg",{}));
-  roster=store.get("pp.roster",null)||BASE_ROSTER; vacs=store.get("pp.vac",null); posB=store.get("pp.posBaja",{});
+  roster=store.get("pp.roster",null)||BASE_ROSTER; vacs=store.get("pp.vac",null); posB=store.get("pp.posBaja",{}); restr=store.get("pp.dir.restr",{})||{};
   buildPeople(); aplicarMovs(fecha); loadPlan(); render();
 }
 async function syncPoll(){

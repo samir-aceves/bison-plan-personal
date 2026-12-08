@@ -12,6 +12,12 @@ export const OWN_PREFIX = "pp.own.";
 export const esClaveDueno = (k) => typeof k === "string" && k.startsWith(OWN_PREFIX);
 export const sinClavesDueno = (data) => Object.fromEntries(Object.entries(data || {}).filter(([k]) => !esClaveDueno(k)));
 export const puedeEscribir = (who) => who.r === "edit" || who.r === "owner";
+// Claves de gerencia (pp.dir.*): todos los roles las leen; solo el dueño las escribe.
+// Si el rol dueño no existe (sin PP_PASS_OWNER), captura las puede escribir para que no queden bloqueadas.
+export const DIR_PREFIX = "pp.dir.";
+export const esClaveDir = (k) => typeof k === "string" && k.startsWith(DIR_PREFIX);
+export const duenoActivo = () => Boolean(env("PP_PASS_OWNER"));
+export const puedeDir = (who) => who.r === "owner" || (who.r === "edit" && !duenoActivo());
 const passFor = (role) => role === "owner" ? env("PP_PASS_OWNER") : role === "edit" ? env("PP_PASS_EDIT") : role === "view" ? env("PP_PASS_VIEW") : undefined;
 const DIAS = { owner: 14, edit: 14, view: 30 };
 export const sessionDays = (role) => DIAS[role] || 30;
