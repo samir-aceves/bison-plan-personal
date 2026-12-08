@@ -339,6 +339,17 @@ body.v-comite .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px
 .bn-it{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0}
 .bn-it.j .bn-d{text-decoration:line-through;color:var(--muted)}
 .bn-jn{font-size:12px;color:var(--muted)}
+.bn-votos{display:flex;flex-direction:column;gap:8px}
+.bn-vto{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.bn-vto legend{float:left;min-width:190px;font-weight:600;font-size:14px;padding:0}
+.bn-vto .seg{display:inline-flex;flex-wrap:wrap}
+.bn-vop{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border:1px solid var(--rule);background:var(--panel);font-size:14px;cursor:pointer;margin:0 -1px 0 0}
+.bn-vop:first-child{border-radius:var(--radius) 0 0 var(--radius)} .bn-vop:last-child{border-radius:0 var(--radius) var(--radius) 0}
+.bn-vop:has(input:checked){background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.bn-vop input{position:absolute;opacity:0;width:1px;height:1px}
+.bn-vop:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.bn-q{margin:0}
+.bn-cfg textarea{min-height:110px}
 .bn-tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid var(--rule);background:var(--soft);margin:0 4px 4px 0}
 .bn-dec{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:12px;border:1px solid var(--ok);color:var(--ok)}
 .bn-dec.no{border-color:var(--err);color:var(--err)}
@@ -943,10 +954,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.5";
+const APP_VERSION = "3.6";
 const APP_FECHA = "2026-12-08";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.6","2026-12-08","Comité de bono. Votación por persona cuando hay desacuerdo: cada integrante vota procede, no procede, se abstiene o no asistió, con el motivo del desacuerdo; el moderador no vota. Decide la mayoría con al menos 3 votos; con empate o menos de 3 votos queda lo que dicen las reglas, y la restricción de gerencia no se vota. Cada voto queda registrado en la semana, en la foto del cierre, en el Excel (hoja Votaciones) y en el PDF para RH. Integrantes, moderador y correo de RH se editan en la sección Integrantes y correo a RH. Nuevo botón Preparar correo para RH: descarga un correo con el resumen y el Excel adjunto que Outlook abre como borrador listo para enviar. La restricción de gerencia cuenta desde la semana en que se agregó la persona."],
   ["3.5","2026-12-08","Lista de personal sin tiempo extra ni bono (Plantilla y vacantes): la ven todos y solo el dueño la cambia. Quien está en la lista no se puede marcar en tiempo extra (con clic, arrastre, Toda el área o la línea, Pegar nóminas, Completar o Pasar a tiempo extra ni en las áreas que siempre entran); sí en tiempo normal o permuta. Su ficha lleva la etiqueta SIN TE, la regla de departamento completo no la exige y si ya estaba en tiempo extra en un plan aparece un error que bloquea el folio con botón para quitarla. En el Comité de bono sale como No recibe por restricción de gerencia."],
   ["3.4","2026-12-08","Plan del día: quien tiene horario de noche (entra a las 19:00) se ve en otra ficha, oscura, con una franja del color de su modalidad (tiempo extra, permuta o tiempo normal) y la etiqueta Noche. El resumen del día cuenta cuántos van de noche y el botón del horario nocturno lleva su muestra de color. Otros horarios de día distintos al del día muestran la hora de entrada. Carga del Detalle de asistencia: si el archivo trae el día de hoy no se importa, porque el día aún no termina; llega completo con el siguiente archivo. Áreas en tipo oración y con tilde (Corte láser, Almacén). Las fichas muestran el apellido completo cuando empieza con De, Del o La (De Luna, De la Cruz). La nota de las vacantes ya no dice hasta cuándo estuvo ocupada, porque RH deja en ese renglón faltas de otras personas."],
   ["3.3","2026-12-04","Carga del Detalle de asistencia: cuando RH cambia faltas de días ya cargados, el aviso dice de quién son si coinciden exactamente con las que la app tiene de otra persona (por ejemplo, alguien que ya es baja), porque RH lleva la asistencia por renglón y al mover a la gente no mueve sus faltas. Se corrigió el aviso que decía que el puesto estaba vacante cuando en realidad la persona cambió de renglón. Esas faltas siguen sin importarse."],
@@ -2999,7 +3011,10 @@ const MOTIVOS_VETO=[
   ["IND","Indisciplina o acta administrativa"],["DES","Bajo desempeño: no cumplió su meta"],
   ["ABA","Abandono de área o tiempo muerto"],["CEL","Uso de celular en operación"],
   ["DAÑ","Daño a equipo o herramienta"],["5S","Orden y limpieza 5S"]];
-const MIEMBROS_COMITE=["Líder sindical","Gerente de manufactura","Gerente de producción","Coordinador de habilitado","Coordinador de ensamble"];
+// integrantes con voto, moderador (no vota) y datos del correo a RH: privados del dueño
+const BN_CFG_DEF={miembros:["Gustavo Reyes García","Felipe Gallegos","Eduardo Ramírez","Fernanda Molina","Representante sindical"],moderador:"Gerente de operaciones",para:"",cc:"",firma:"Samir Aceves\nGerente de operaciones"};
+function bnCfg(){ const c=Object.assign({},BN_CFG_DEF,store.get("pp.own.bonoCfg",{})||{}); c.miembros=(c.miembros||[]).map(x=>String(x).trim()).filter(Boolean); if(!c.miembros.length) c.miembros=BN_CFG_DEF.miembros.slice(); return c; }
+const bnMiembros=()=>bnCfg().miembros;
 const bnKey=l=>"pp.own.bono."+l;
 const lunDe=d=>isoMinus(d,(dowDe(d)+6)%7);
 const bnDias=l=>Array.from({length:7},(_,i)=>isoMinus(l,-i));
@@ -3013,7 +3028,7 @@ function bnSemTxt(l){ const d=isoMinus(l,-6), n=bnSemNum(l);
 // trimestre natural de la semana: el del domingo con que cierra
 const bnTrimKey=l=>{ const d=isoMinus(l,-6); return d.slice(0,4)+"-T"+(Math.floor((+d.slice(5,7)-1)/3)+1); };
 const bnTrimTxt=l=>{ const d=isoMinus(l,-6), q=Math.floor((+d.slice(5,7)-1)/3); return `T${q+1} ${d.slice(0,4)} (${MES3[q*3]}–${MES3[q*3+2]})`; };
-function bnLoad(l){ const w=store.get(bnKey(l),null)||{}; w.just||={}; w.veto||={}; w.apoyo||={}; w.cerrada||=null; return w; }
+function bnLoad(l){ const w=store.get(bnKey(l),null)||{}; w.just||={}; w.veto||={}; w.apoyo||={}; w.voto||={}; w.cerrada||=null; return w; }
 function bnSave(l,w){ store.set(bnKey(l),w); const ix=new Set(store.get("pp.own.bonoDates",[])); ix.add(l); store.set("pp.own.bonoDates",[...ix].sort()); }
 let bnLun=null, bnEd=null, bnFlt={linea:"",q:"",inc:false}, bnAviso="", bnC=null;
 function bnLunInicial(){
@@ -3048,19 +3063,30 @@ function bnLive(lun,wk){
         if(dif>tol&&dif<=360) ret.push({d:x.d,ent:r[0],min:dif,j:wk.just["R|"+nom+"|"+x.d]||""}); } }
     const v=wk.veto[nom], veto=v&&((v.m&&v.m.length)||(v.otra&&v.otra.trim()))?{m:v.m||[],otra:(v.otra||"").trim(),por:v.por||"",evid:(v.evid||"").trim()}:null;
     const ap=wk.apoyo[nom], apoyo=ap&&ap.on?{nota:ap.nota||""}:null;
-    rows.push(bnDecide({nom,nombre:p.nombre,linea:ar.linea,area:ar.area,puesto:p.puesto||"",baja,faltas,ret,ipv,veto,apoyo}));
+    const vo=wk.voto[nom], voto=vo&&vo.votos&&Object.values(vo.votos).some(Boolean)?{votos:{...vo.votos},tema:(vo.tema||"").trim(),en:vo.en||""}:null;
+    rows.push(bnDecide({nom,nombre:p.nombre,linea:ar.linea,area:ar.area,puesto:p.puesto||"",baja,faltas,ret,ipv,veto,apoyo,voto,dom}));
   }
   rows.sort((a,b)=>a.nom<b.nom?-1:1);
   return {rows,sinReloj,parcial,dom,tol};
 }
+// votación: S procede el bono, N no procede, A se abstiene, X no asistió. Vale con 3 votos o más (S+N).
+// Mayoría decide; empate o sin quórum: queda lo que dicen las reglas. La restricción de gerencia no se vota.
+const VOTO_LBL={S:"Procede",N:"No procede",A:"Se abstiene",X:"No asistió"};
+function bnVotoRes(v){ if(!v||!v.votos) return null; const x=Object.values(v.votos), s=x.filter(k=>k==="S").length, n=x.filter(k=>k==="N").length;
+  return {s,n,res:s+n<3?"quorum":s===n?"empate":s>n?"S":"N"}; }
+const bnRestrSem=r=>{ const x=restr[pad4(r.nom)]; return !!x && !!r.dom && (!x.desde||x.desde<=r.dom); };   // aplica desde la semana en que se agregó
 function bnDecide(r){
   r.nF=r.faltas.filter(f=>!f.j).length; r.nR=r.ret.filter(f=>!f.j).length;
-  r.causas=[]; if(r.nF>=1) r.causas.push("Falta"); if(r.nR>=2) r.causas.push(`${r.nR} retardos`); if(r.veto) r.causas.push("Veto"); if(sinTE(r.nom)) r.causas.push("Restricción de gerencia");
+  r.causas=[]; if(r.nF>=1) r.causas.push("Falta"); if(r.nR>=2) r.causas.push(`${r.nR} retardos`); if(r.veto) r.causas.push("Veto");
+  const rx=bnRestrSem(r); r.vr=bnVotoRes(r.voto); r.porVoto=false;
+  if(r.vr&&r.vr.res==="N") r.causas=[`Votación ${r.vr.n} a ${r.vr.s}`];
+  else if(r.vr&&r.vr.res==="S"){ r.porVoto=r.causas.length>0; r.causas=[]; }
+  if(rx) r.causas.push("Restricción de gerencia");
   r.rec=!r.causas.length; return r;
 }
-const bnLimpia=r=>bnDecide({nom:r.nom,nombre:r.nombre,linea:r.linea,area:r.area,puesto:r.puesto,baja:r.baja,faltas:[],ret:[],ipv:{I:[],P:[],V:[]},veto:null,apoyo:null});
+const bnLimpia=r=>bnDecide({nom:r.nom,nombre:r.nombre,linea:r.linea,area:r.area,puesto:r.puesto,baja:r.baja,faltas:[],ret:[],ipv:{I:[],P:[],V:[]},veto:null,apoyo:null,voto:null,dom:r.dom});
 // solo se guardan en la foto las filas con algo (incidencia, veto, apoyo o sin bono): el resto es "Recibe" sin incidencias
-const bnRelevante=r=>r.faltas.length||r.ret.length||r.veto||r.apoyo||!r.rec||r.baja;
+const bnRelevante=r=>r.faltas.length||r.ret.length||r.veto||r.apoyo||r.voto||!r.rec||r.baja;
 function bnCerradas(){ return store.get("pp.own.bonoDates",[]).map(l=>({l,w:store.get(bnKey(l),null)})).filter(x=>x.w&&x.w.cerrada); }
 function bnCalc(lun){
   const wk=bnLoad(lun), live=bnLive(lun,wk);
@@ -3084,17 +3110,22 @@ function bnCalc(lun){
   rows.forEach(r=>{ if(!r.rec){ perdidos.add(r.nom); semanales++; } });
   const nr=rows.filter(r=>!r.rec);
   const T={evaluadas,reciben:evaluadas-nr.length,no:nr.length,falta:nr.filter(r=>r.causas.includes("Falta")).length,
-    ret:nr.filter(r=>r.nR>=2).length,veto:nr.filter(r=>r.veto).length,trimPers:perdidos.size,semanales,semCerr:antes.length};
+    ret:nr.filter(r=>r.nR>=2).length,veto:nr.filter(r=>r.veto).length,voto:nr.filter(r=>r.vr&&r.vr.res==="N").length,porVoto:rows.filter(r=>r.porVoto).length,rx:nr.filter(r=>r.causas.includes("Restricción de gerencia")).length,trimPers:perdidos.size,semanales,semCerr:antes.length};
   return {lun,wk,rows,live,T,cambian};
 }
 function bnFechaHora(iso){ const d=new Date(iso), p=n=>String(n).padStart(2,"0"); return `${diaMes(isoLocal(d))} ${p(d.getHours())}:${p(d.getMinutes())}`; }
 function bnVetoTxt(v){ const t=v.m.map(c=>{ const m=MOTIVOS_VETO.find(x=>x[0]===c); return m?m[1]:c; });
   if(v.otra) t.push("Otra: "+v.otra); return t; }
+function bnVotoRes2Txt(vr){ return !vr?"":vr.res==="quorum"?`sin quórum (${vr.s+vr.n} ${vr.s+vr.n===1?"voto":"votos"}; se necesitan 3): queda lo que dicen las reglas`:vr.res==="empate"?`empate ${vr.s} a ${vr.n}: queda lo que dicen las reglas`:vr.res==="S"?`procede el bono ${vr.s} a ${vr.n}`:`no procede el bono ${vr.n} a ${vr.s}`; }
+function bnVotoTxt(r){ const v=r.voto; if(!v) return ""; const g={S:[],N:[],A:[],X:[]};
+  for(const [m,k] of Object.entries(v.votos)) if(g[k]) g[k].push(m);
+  return `Votación${v.tema?` (${v.tema})`:""}: `+["S","N","A","X"].filter(k=>g[k].length).map(k=>`${VOTO_LBL[k].toLowerCase()}: ${g[k].join(", ")}`).join("; ")+`. Resultado: ${bnVotoRes2Txt(r.vr)}`; }
 function bnDetalle(r){
   const p=[]; if(r.baja) p.push("Baja registrada en la semana");
   const f=r.faltas.filter(x=>!x.j); if(f.length) p.push("Faltas: "+f.map(x=>bnFD(x.d)).join(", "));
   const t=r.ret.filter(x=>!x.j); if(r.nR>=2) p.push("Retardos: "+t.map(x=>`${bnFD(x.d)} ${x.ent} (${x.min} min)`).join(", "));
   if(r.veto){ p.push("Veto: "+bnVetoTxt(r.veto).join("; ")); if(r.veto.por) p.push("Propuesto por: "+r.veto.por); if(r.veto.evid) p.push("Evidencia: "+r.veto.evid); }
+  if(r.voto) p.push(bnVotoTxt(r));
   return p.join(" · ");
 }
 /* ----- pantalla ----- */
@@ -3110,8 +3141,10 @@ function bnFila(r,cerr){
   const vt=r.veto?r.veto.m.map(c=>`<span class="bn-tag" title="${esc(MOTIVOS_VETO.find(x=>x[0]===c)?.[1]||c)}">${c}</span>`).join("")
     +(r.veto.otra?`<span class="bn-tag">Otra: ${esc(r.veto.otra.length>40?r.veto.otra.slice(0,40)+"…":r.veto.otra)}</span>`:"")
     +(r.veto.por?`<span class="bn-mt" style="display:block">Propuesto por ${esc(r.veto.por)}</span>`:""):"";
-  const vbtn=cerr?(r.veto?"":"—"):`<button class="btn bn-b" data-bn="vopen" data-nom="${r.nom}" aria-label="${r.veto?"Editar veto":"Vetar"} a ${r.nom}">${r.veto?"Editar veto":"Vetar"}</button>`;
-  const dec=r.rec?`<span class="bn-dec">Recibe</span>`:`<span class="bn-dec no">No recibe · ${esc(r.causas.join(", "))}</span>`
+  const vbtn=(cerr?(r.veto||r.voto?"":"—"):`<button class="btn bn-b" data-bn="vopen" data-nom="${r.nom}" aria-label="${r.veto?"Editar veto":"Vetar"} a ${r.nom}">${r.veto?"Editar veto":"Vetar"}</button>`
+    +` <button class="btn bn-b" data-bn="topen" data-nom="${r.nom}" aria-label="${r.voto?"Editar votación":"Someter a votación"} el bono de ${r.nom}">${r.voto?"Editar votación":"Votar"}</button>`)
+    +(r.voto?`<span class="bn-mt bn-vt" style="display:block">Votación: procede ${r.vr.s} · no procede ${r.vr.n}${r.vr.res==="quorum"?" · sin quórum":r.vr.res==="empate"?" · empate":""}</span>`:"");
+  const dec=r.rec?`<span class="bn-dec">Recibe${r.porVoto?` · por votación ${r.vr.s} a ${r.vr.n}`:""}</span>`:`<span class="bn-dec no">No recibe · ${esc(r.causas.join(", "))}</span>`
     +`<span class="bn-tr">${!r.rec&&r.tri?(r.tri.ya?`Trimestral ya perdido (sem ${r.tri.sem})`:"Pierde trimestral"):""}</span>`;
   const ap=cerr?(r.apoyo?`Sí${r.apoyo.nota?" · "+esc(r.apoyo.nota):""}`:"—")
     :`<label class="bn-ap"><input type="checkbox" data-bn="apoyo" data-nom="${r.nom}"${r.apoyo?" checked":""}>Apoyo extraordinario</label>`
@@ -3120,8 +3153,8 @@ function bnFila(r,cerr){
     +bnCelda("Nómina",`<span class="bn-nom">${r.nom}</span>${r.baja?` <span class="bn-tag">Baja</span>`:""}`)
     +bnCelda("Nombre",`<span class="bn-nm">${esc(r.nombre)}</span><div class="bn-mt">${esc(r.puesto||"Sin puesto registrado")}${ipv?` · ${ipv}`:""}</div>`)
     +bnCelda("Faltas injustificadas",fal)+bnCelda("Retardos",ret)
-    +bnCelda("Veto del comité",vt+vbtn)+bnCelda("Bono",dec)+bnCelda("Apoyo",ap);
-  if(ed&&ed.nom===r.nom&&!cerr) h+=ed.tipo==="veto"?bnEdVeto(r):bnEdJust(r,ed.key);
+    +bnCelda("Veto y votación",vt+vbtn)+bnCelda("Bono",dec)+bnCelda("Apoyo",ap);
+  if(ed&&ed.nom===r.nom&&!cerr) h+=ed.tipo==="veto"?bnEdVeto(r):ed.tipo==="voto"?bnEdVoto(r):bnEdJust(r,ed.key);
   return h+`</div>`;
 }
 function bnEdJust(r,key){ const [t,,d]=key.split("|");
@@ -3133,14 +3166,21 @@ function bnEdVeto(r){ const v=r.veto||{m:[],otra:"",por:"",evid:""};
   return `<div class="bn-ed" role="group" aria-label="Veto del comité para ${r.nom}">
     <fieldset><legend>Motivos del veto</legend><div class="bn-chips">${MOTIVOS_VETO.map(([c,t])=>`<label class="bn-chip"><input type="checkbox" name="bnMot" value="${c}"${v.m.includes(c)?" checked":""}><span>${esc(t)}</span></label>`).join("")}</div></fieldset>
     <label class="f">Otra (describe el motivo)<input type="text" id="bnOtra" maxlength="160" value="${esc(v.otra)}"></label>
-    <label class="f">Propuesto por<select id="bnPor"><option value="">Elige a un miembro</option>${MIEMBROS_COMITE.map(m=>`<option${v.por===m?" selected":""}>${esc(m)}</option>`).join("")}</select></label>
+    <label class="f">Propuesto por<select id="bnPor"><option value="">Elige a un miembro</option>${[...bnMiembros(),...(v.por&&!bnMiembros().includes(v.por)?[v.por]:[])].map(m=>`<option${v.por===m?" selected":""}>${esc(m)}</option>`).join("")}</select></label>
     <label class="f">Evidencia<textarea id="bnEvid" maxlength="500">${esc(v.evid)}</textarea></label>
     <p class="bn-err" id="bnErr" role="alert" hidden></p>
     <div class="bn-edact"><button class="btn primary bn-b" data-bn="vsave" data-nom="${r.nom}">Guardar veto</button><button class="btn bn-b" data-bn="cerrar-ed">Cancelar</button>${r.veto?`<button class="btn bn-b" data-bn="vquit" data-nom="${r.nom}">Quitar veto</button>`:""}</div></div>`; }
+function bnEdVoto(r){ const v=r.voto||{votos:{},tema:""}, M=bnMiembros();
+  return `<div class="bn-ed" role="group" aria-label="Votación del bono de ${r.nom}">
+    <p class="bn-q"><b>¿Procede el bono de ${esc(r.nombre)} esta semana?</b><br><span class="hint">Por reglas: ${(b=>b.rec?"recibe":"no recibe · "+esc(b.causas.join(", ")))(bnDecide({...r,voto:null}))}. Votan ${M.length}; el moderador no vota. Decide la mayoría con al menos 3 votos; empate o menos de 3 votos: queda lo que dicen las reglas.</span></p>
+    <label class="f">Motivo del desacuerdo<input type="text" id="bnTema" maxlength="200" value="${esc(v.tema||"")}" placeholder="Por ejemplo: la falta del martes fue por un permiso verbal"></label>
+    <div class="bn-votos">${M.map((m,i)=>`<fieldset class="bn-vto"><legend>${esc(m)}</legend><div class="seg">${["S","N","A","X"].map(k=>`<label class="bn-vop"><input type="radio" name="bnV${i}" value="${k}" data-m="${esc(m)}"${v.votos[m]===k?" checked":""}><span>${VOTO_LBL[k]}</span></label>`).join("")}</div></fieldset>`).join("")}</div>
+    <p class="bn-err" id="bnErr" role="alert" hidden></p>
+    <div class="bn-edact"><button class="btn primary bn-b" data-bn="tsave" data-nom="${r.nom}">Guardar votación</button><button class="btn bn-b" data-bn="cerrar-ed">Cancelar</button>${r.voto?`<button class="btn bn-b" data-bn="tquit" data-nom="${r.nom}">Quitar votación</button>`:""}</div></div>`; }
 function bnFiltrar(rows){
   const q=norm(bnFlt.q);
   return rows.filter(r=>(!bnFlt.linea||r.linea===bnFlt.linea)&&(!q||r.nom.includes(q)||norm(r.nombre).includes(q))
-    &&(!bnFlt.inc||r.faltas.length||r.ret.length||r.veto));
+    &&(!bnFlt.inc||r.faltas.length||r.ret.length||r.veto||r.voto));
 }
 function bnListaHTML(){
   const C=bnC, cerr=!!C.wk.cerrada, rows=bnFiltrar(C.rows);
@@ -3165,24 +3205,33 @@ function renderComite(foco){
   const tiles=[
     {l:"Evaluadas",v:T.evaluadas,s:`personas activas${ipp.length?` · ${ipp.length} con IPP sin evaluar`:""}`},
     {l:"Reciben",v:T.reciben,s:"Conservan el bono semanal"},
-    {l:"No reciben",v:T.no,s:`Falta ${T.falta} · retardos ${T.ret} · veto ${T.veto}`+(T.no?"<br>Una persona puede tener más de una causa":"")},
+    {l:"No reciben",v:T.no,s:`Falta ${T.falta} · retardos ${T.ret} · veto ${T.veto}`+(T.voto?` · votación ${T.voto}`:"")+(T.rx?` · restricción ${T.rx}`:"")+(T.porVoto?`<br>${T.porVoto} ${T.porVoto===1?"recibe":"reciben"} por votación`:"")+(T.no?"<br>Una persona puede tener más de una causa":"")},
     {l:"Trimestrales perdidos",v:T.trimPers,s:`personas distintas en ${bnTrimTxt(bnLun)}`},
     {l:"Bonos semanales perdidos",v:T.semanales,s:`en el trimestre: ${T.semCerr} ${T.semCerr===1?"semana cerrada":"semanas cerradas"} más esta`}];
   const cambio=cerr&&C.cambian.length?`<div class="bn-warn" role="note"><span aria-hidden="true">⚠</span><span><b>La asistencia cambió después de cerrar: ${C.cambian.length} ${C.cambian.length===1?"persona cambiaría":"personas cambiarían"}.</b> La semana conserva la foto del cierre (nóminas: ${C.cambian.slice(0,12).join(", ")}${C.cambian.length>12?"…":""}). Reabre la semana para recalcular con los datos actuales.</span></div>`:"";
   const lv=C.live;
   const rel=`<p class="bn-sub">Retardos del reloj con tolerancia de ${lv.tol} min · ${lv.sinReloj.length?`<b>sin reloj ${lv.sinReloj.length} ${lv.sinReloj.length===1?"día":"días"}</b> (${lv.sinReloj.map(bnFD).join(", ")})`:"reloj cargado todos los días de trabajo"}${lv.parcial?` · el ${bnFD(lv.parcial)} está incompleto`:""}</p>`;
-  const avisoXls=bnAviso==="rh"?`<div class="bn-warn" role="alert" id="bnAv"><span aria-hidden="true">⚠</span><span>La semana sigue abierta. Cierra la semana antes de enviar a RH para que el resultado no cambie. Si continúas, el archivo dice <b>Borrador</b>.<br><span class="bn-edact" style="margin-top:8px;display:flex"><button class="btn bn-b" data-bn="cerrar">Cerrar semana</button><button class="btn bn-b" data-bn="rh-ok" data-w="xls">Descargar borrador (Excel)</button><button class="btn bn-b" data-bn="rh-ok" data-w="pdf">Imprimir borrador</button><button class="btn bn-b" data-bn="av-no">Cancelar</button></span></span></div>`:"";
+  const avisoXls=bnAviso==="rh"?`<div class="bn-warn" role="alert" id="bnAv"><span aria-hidden="true">⚠</span><span>La semana sigue abierta. Cierra la semana antes de enviar a RH para que el resultado no cambie. Si continúas, el archivo dice <b>Borrador</b>.<br><span class="bn-edact" style="margin-top:8px;display:flex"><button class="btn bn-b" data-bn="cerrar">Cerrar semana</button><button class="btn bn-b" data-bn="rh-ok" data-w="xls">Descargar borrador (Excel)</button><button class="btn bn-b" data-bn="rh-ok" data-w="pdf">Imprimir borrador</button><button class="btn bn-b" data-bn="rh-ok" data-w="eml">Preparar correo con borrador</button><button class="btn bn-b" data-bn="av-no">Cancelar</button></span></span></div>`:"";
   $("#board").innerHTML=`<div class="rep bn">
-    <div class="rep-head"><div style="flex:1;min-width:240px"><h2>Comité de bono</h2><p>Bono semanal de productividad. Comité: ${MIEMBROS_COMITE.map(m=>m.toLowerCase()).join(", ")}. Sesión los lunes a las 17:00.</p></div></div>
+    <div class="rep-head"><div style="flex:1;min-width:240px"><h2>Comité de bono</h2><p>Bono semanal de productividad. Votan: ${esc(bnMiembros().join(", "))}. Modera: ${esc(bnCfg().moderador)} (no vota). Sesión los lunes a las 17:00.</p></div></div>
     <div class="bn-sem noprint" role="group" aria-label="Semana"><button class="btn bn-nav" data-bn="prev" aria-label="Semana anterior">‹</button><span class="bn-semlbl" id="bnLbl" aria-live="polite">${S.txt}</span><button class="btn bn-nav" data-bn="next" aria-label="Semana siguiente"${esUlt?" disabled":""}>›</button>
       <span class="bn-est${cerr?" cerr":""}">${cerr?`Cerrada el ${bnFechaHora(cerr.en)}`:"Abierta"}</span>${!terminada?`<span class="hint">Esta semana aún no termina</span>`:""}</div>
     <section class="kpi5" aria-label="Resumen de la semana">${tiles.map(t=>`<div class="tile"><div class="lbl">${t.l}</div><div class="val">${t.v}</div><div class="sub">${t.s}</div></div>`).join("")}</section>
     ${cambio}
-    <section class="panel noprint"><h3>Acciones de la sesión</h3><p class="ps">Imprime la lista para la sesión, captura justificaciones y vetos, y al terminar cierra la semana. RH recibe solo el archivo o PDF que descargues aquí.</p>
+    <section class="panel noprint"><h3>Acciones de la sesión</h3><p class="ps">Imprime la lista para la sesión, captura justificaciones, vetos y votaciones, y al terminar cierra la semana. RH recibe solo el archivo, el PDF o el correo que prepares aquí.</p>
       <div class="bn-acts"><button class="btn bn-b" data-bn="imp-lista">Imprimir lista para la sesión</button>
         ${cerr?`<button class="btn bn-b" data-bn="reabrir">Reabrir semana</button>`:`<button class="btn primary bn-b" data-bn="cerrar"${terminada?"":" disabled"}>Cerrar semana</button>`}
-        <button class="btn bn-b" data-bn="rh" data-w="xls">Descargar para RH (Excel)</button><button class="btn bn-b" data-bn="rh" data-w="pdf">Imprimir o guardar PDF para RH</button></div>
+        <button class="btn bn-b" data-bn="rh" data-w="xls">Descargar para RH (Excel)</button><button class="btn bn-b" data-bn="rh" data-w="pdf">Imprimir o guardar PDF para RH</button><button class="btn bn-b" data-bn="rh" data-w="eml">Preparar correo para RH</button></div>
       ${avisoXls}</section>
+    <section class="panel noprint bn-cfg"><details${bnCfg().para?"":" open"}><summary><b>Integrantes y correo a RH</b> · votan ${bnMiembros().length}${bnCfg().para?` · para ${esc(bnCfg().para)}`:" · falta el correo de RH"}</summary>
+      <div class="bn-flt" style="margin-top:12px;align-items:flex-start">
+        <label style="flex:1 1 260px">Integrantes con voto (uno por renglón)<textarea id="bnCfgM">${esc(bnMiembros().join("\n"))}</textarea></label>
+        <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:10px">
+          <label>Moderador (no vota)<input type="text" id="bnCfgMod" value="${esc(bnCfg().moderador)}"></label>
+          <label>Para (correo de RH)<input type="email" id="bnCfgPara" multiple value="${esc(bnCfg().para)}" placeholder="nombre@empresa.com"></label>
+          <label>Con copia (separa con coma)<input type="text" id="bnCfgCc" value="${esc(bnCfg().cc)}"></label></div>
+        <label style="flex:1 1 220px">Firma del correo<textarea id="bnCfgFirma">${esc(bnCfg().firma)}</textarea></label></div>
+      <div class="bn-edact"><button class="btn bn-b" data-bn="cfgsave">Guardar integrantes y correo</button></div></details></section>
     <section class="panel noprint"><h3>Personas de la semana</h3>${rel}
       <div class="bn-flt"><label>Línea<select id="bnLinea"><option value="">Todas las líneas</option>${lineas.map(l=>`<option${bnFlt.linea===l?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
         <label>Buscar nómina o nombre<input type="search" id="bnQ" value="${esc(bnFlt.q)}"></label>
@@ -3201,7 +3250,7 @@ function bnIr(n){ bnLun=n; bnEd=null; bnAviso=""; bnRecordar(); renderComite(); 
 const bnEdFoco=()=>{ const e=$("#board .bn-ed"); if(!e) return; const c=e.querySelector("input,select,textarea,button"); if(c){ c.focus(); e.scrollIntoView({block:"nearest"}); } };
 function bnAbrirEd(ed){ bnEd=ed; renderComite(); bnEdFoco(); }
 function bnCerrarEd(){ const ed=bnEd; bnEd=null; renderComite();
-  if(ed) $(`#board [data-bn="${ed.tipo==="veto"?"vopen":"just"}"]${ed.tipo==="veto"?`[data-nom="${ed.nom}"]`:`[data-k="${ed.key}"]`}`)?.focus(); }
+  if(ed) $(`#board [data-bn="${ed.tipo==="veto"?"vopen":ed.tipo==="voto"?"topen":"just"}"]${ed.tipo!=="just"?`[data-nom="${ed.nom}"]`:`[data-k="${ed.key}"]`}`)?.focus(); }
 function bnCerrarSemana(){
   const C=bnCalc(bnLun), live=C.live.rows;
   const rows=live.filter(bnRelevante).map(r=>{ const c=structuredClone(r); delete c.tri; return c; });
@@ -3215,7 +3264,9 @@ function bnConfirmar(b,txt,fn){
 }
 /* ----- Excel y PDF para RH ----- */
 function bnPerdidas(C){ return C.rows.filter(r=>!r.rec); }
-async function bnExcel(){
+function bnVotosHTML(C){ const vts=C.rows.filter(r=>r.voto); if(!vts.length) return "";
+  return `<h2 style="font-size:14px;margin:14px 0 6px">Votaciones del comité</h2><table><thead><tr><th>Nómina</th><th>Nombre</th><th>Votos</th><th>Resultado</th><th>Decisión final</th></tr></thead><tbody>${vts.map(r=>`<tr><td>${r.nom}</td><td>${esc(r.nombre)}</td><td>${esc(Object.entries(r.voto.votos).map(([m,k])=>`${m}: ${VOTO_LBL[k]||k}`).join("; "))}${r.voto.tema?`<br><i>${esc(r.voto.tema)}</i>`:""}</td><td>${esc(bnVotoRes2Txt(r.vr))}</td><td>${r.rec?"Recibe":"No recibe · "+esc(r.causas.join(", "))}</td></tr>`).join("")}</tbody></table>`; }
+async function bnExcel(soloBuf){
   const C=bnCalc(bnLun), S=bnSemTxt(bnLun), cerr=C.wk.cerrada, bor=cerr?"":" · Borrador", T=C.T;
   const wb=new ExcelJS.Workbook(); const F={name:"Arial",size:10}, FB={name:"Arial",size:10,bold:true};
   const hoja=(ws,hdr,anchos)=>{ ws.addRow(hdr); ws.getRow(1).font=FB; ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE8E8E8"}};
@@ -3226,13 +3277,19 @@ async function bnExcel(){
     x.font=F; x.alignment={vertical:"top",wrapText:true}; }
   const ap=wb.addWorksheet("Apoyo extraordinario"); hoja(ap,["Semana","Nómina","Nombre","Área","Puesto","Nota"],[26,9,36,26,32,60]);
   C.rows.filter(r=>r.apoyo).forEach(r=>{ const x=ap.addRow([S.corto+bor,Number(r.nom),r.nombre,areaTtl(r.area),r.puesto,r.apoyo.nota]); x.font=F; x.alignment={vertical:"top",wrapText:true}; });
+  const vts=C.rows.filter(r=>r.voto);
+  if(vts.length){ const M=[...new Set([...bnMiembros(),...vts.flatMap(r=>Object.keys(r.voto.votos))])];
+    const vs=wb.addWorksheet("Votaciones"); hoja(vs,["Semana","Nómina","Nombre","Área","Motivo del desacuerdo",...M,"Procede","No procede","Resultado","Decisión final"],[26,9,36,22,48,...M.map(()=>16),10,11,44,28]);
+    vts.forEach(r=>{ const x=vs.addRow([S.corto+bor,Number(r.nom),r.nombre,areaTtl(r.area),r.voto.tema,...M.map(m=>VOTO_LBL[r.voto.votos[m]]||"Sin registro"),r.vr.s,r.vr.n,bnVotoRes2Txt(r.vr),r.rec?"Recibe":"No recibe · "+r.causas.join(", ")]);
+      x.font=F; x.alignment={vertical:"top",wrapText:true}; }); }
   const rs=wb.addWorksheet("Resumen"); rs.columns=[{width:38},{width:70}];
   const L=[["Semana",S.txt],["Estado",cerr?`Cerrada el ${bnFechaHora(cerr.en)}`:"Borrador (semana abierta)"],["Evaluadas",T.evaluadas],["Reciben",T.reciben],["No reciben",T.no],
-    ["No reciben por falta",T.falta],["No reciben por retardos",T.ret],["No reciben por veto",T.veto],
+    ["No reciben por falta",T.falta],["No reciben por retardos",T.ret],["No reciben por veto",T.veto],["No reciben por votación",T.voto],["Reciben por votación",T.porVoto],["No reciben por restricción de gerencia",T.rx],
     ["Trimestre",bnTrimTxt(bnLun)],["Trimestrales perdidos en el trimestre (personas)",T.trimPers],["Bonos semanales perdidos en el trimestre",T.semanales],
-    ["Apoyo extraordinario (personas)",C.rows.filter(r=>r.apoyo).length],["Miembros del comité",MIEMBROS_COMITE.join(", ")]];
+    ["Apoyo extraordinario (personas)",C.rows.filter(r=>r.apoyo).length],["Integrantes con voto",bnMiembros().join(", ")],["Moderador (no vota)",bnCfg().moderador],["Casos decididos por votación",C.rows.filter(r=>r.vr&&(r.vr.res==="S"||r.vr.res==="N")).length]];
   L.forEach(([a,b])=>{ const x=rs.addRow([a,b]); x.font=F; x.getCell(1).font=FB; x.alignment={vertical:"top",wrapText:true}; x.getCell(2).alignment={horizontal:"left",vertical:"top",wrapText:true}; });
   const buf=await wb.xlsx.writeBuffer();
+  if(soloBuf) return buf;
   await (downloads||browserDownloads).save({filename:`Comité bono ${S.corto.toLowerCase()}.xlsx`,data:new Blob([buf])});
   toast(cerr?"Archivo para RH descargado":"Archivo descargado como borrador");
 }
@@ -3244,7 +3301,7 @@ function bnImprimir(html,cls){
   window.addEventListener("afterprint",fin);
   try{ window.print(); }catch(err){ fin(); toast("No se pudo abrir la impresión"); }
 }
-const bnFirmas=()=>`<div class="firmas">${MIEMBROS_COMITE.map(m=>`<div>${esc(m)}</div>`).join("")}</div>`;
+const bnFirmas=()=>`<div class="firmas">${[...bnMiembros(),bnCfg().moderador+" (moderador)"].map(m=>`<div>${esc(m)}</div>`).join("")}</div>`;
 function bnHtmlLista(C){
   const S=bnSemTxt(C.lun), ses=isoMinus(C.lun,-7), cols=MOTIVOS_VETO.map(m=>m[0]);
   const g={}; C.rows.forEach(r=>{ ((g[r.linea] ||= {})[r.area] ||= []).push(r); });
@@ -3264,20 +3321,55 @@ function bnHtmlRH(C){
   return `<div class="bp"><h1>Comité de bono · ${S.txt}</h1><p>${cerr?`Semana cerrada el ${bnFechaHora(cerr.en)}`:"<b>BORRADOR: semana abierta</b>"} · Evaluadas ${C.T.evaluadas} · Reciben ${C.T.reciben} · No reciben ${C.T.no} · Trimestre ${bnTrimTxt(C.lun)}</p>
     ${pr.length?`<table><colgroup><col style="width:54px"><col style="width:140px"><col style="width:100px"><col style="width:90px"><col style="width:76px"><col><col style="width:86px"></colgroup>
     <thead><tr><th>Nómina</th><th>Nombre</th><th>Área</th><th>Puesto</th><th>Causa(s)</th><th>Detalle</th><th>Pierde trimestral</th></tr></thead><tbody>${pr.map(r=>`<tr><td>${r.nom}</td><td>${esc(r.nombre)}</td><td>${esc(areaTtl(r.area))}</td><td>${esc(r.puesto)}</td><td>${esc(r.causas.join(", "))}</td><td>${esc(bnDetalle(r))}</td><td>${r.tri&&r.tri.ya?`Ya perdido (sem ${r.tri.sem})`:"Sí"}</td></tr>`).join("")}</tbody></table>`:`<p>Nadie perdió el bono esta semana.</p>`}
-    <p class="leyenda">Miembros del comité: ${MIEMBROS_COMITE.join(", ")}.</p>${bnFirmas()}</div>`;
+    ${bnVotosHTML(C)}<p class="leyenda">Integrantes con voto: ${esc(bnMiembros().join(", "))}. Moderador (no vota): ${esc(bnCfg().moderador)}.</p>${bnFirmas()}</div>`;
+}
+/* ----- correo para RH: archivo .eml que Outlook abre como borrador listo para enviar ----- */
+function bnCorreoTxt(C){ const S=bnSemTxt(C.lun), T=C.T, cf=bnCfg(), ses=isoMinus(C.lun,-7), cerr=C.wk.cerrada;
+  const asunto=`Comité de bono · ${S.txt} · Resultados${cerr?"":" (borrador)"}`;
+  const causas=[T.falta&&`falta: ${T.falta}`,T.ret&&`retardos: ${T.ret}`,T.veto&&`veto: ${T.veto}`,T.voto&&`votación: ${T.voto}`,T.rx&&`restricción de gerencia: ${T.rx}`].filter(Boolean).join(", ");
+  const L=["Buenas tardes:","",
+    `Les comparto el resultado del comité de bono de productividad de la ${S.txt.replace("Semana","semana").replace(" · "," (")}), revisado en la sesión del lunes ${+ses.slice(8,10)} de ${MESL[+ses.slice(5,7)-1]} de ${ses.slice(0,4)}.`+(cerr?"":" La semana aún no está cerrada: este resultado es un borrador y puede cambiar."),"",
+    `• Personas evaluadas: ${T.evaluadas}`,`• Reciben el bono: ${T.reciben}`,`• No reciben el bono: ${T.no}${causas?` (${causas})`:""}`];
+  if(T.porVoto) L.push(`• Reciben el bono por decisión del comité en votación: ${T.porVoto}`);
+  const vts=C.rows.filter(r=>r.voto).length; if(vts) L.push(`• Casos sometidos a votación: ${vts}`);
+  L.push(`• Pierden el bono trimestral: ${C.rows.filter(r=>!r.rec&&r.tri&&!r.tri.ya).length}`,"",
+    "En el archivo adjunto va el detalle por persona: causa, faltas y retardos con fecha, vetos con su motivo, quién los propuso y la evidencia"+(vts?", y cada votación con el voto de cada integrante":"")+".","",
+    `Integrantes con voto: ${cf.miembros.join(", ")}. Moderador (sin voto): ${cf.moderador}.`,"","Quedo atento a cualquier duda.","","Saludos,",...String(cf.firma||"").split(/\r?\n/));
+  return {asunto,texto:L.join("\r\n")};
+}
+const b64u=s=>{ const u=new TextEncoder().encode(s); let b=""; for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(b); };
+const b64b=buf=>{ const u=new Uint8Array(buf); let b=""; for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(b).replace(/.{1,76}/g,"$&\r\n"); };
+const hdrU=s=>/^[\x20-\x7e]*$/.test(s)?s:`=?UTF-8?B?${b64u(s)}?=`;
+async function bnCorreo(){
+  const C=bnCalc(bnLun), S=bnSemTxt(bnLun), cf=bnCfg(), {asunto,texto}=bnCorreoTxt(C);
+  const buf=await bnExcel(true), nombre=`Comite bono ${S.corto.toLowerCase().replace("semana","semana")}.xlsx`.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const html=`<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${esc(texto).split("\r\n").map(l=>l||"&nbsp;").map(l=>`<div>${l}</div>`).join("")}</div>`;
+  const B="==bn"+Date.now().toString(36), A="==alt"+Date.now().toString(36);
+  const eml=[`To: ${cf.para}`,...(cf.cc?[`Cc: ${cf.cc}`]:[]),`Subject: ${hdrU(asunto)}`,"X-Unsent: 1","MIME-Version: 1.0",`Content-Type: multipart/mixed; boundary="${B}"`,"",
+    `--${B}`,`Content-Type: multipart/alternative; boundary="${A}"`,"",
+    `--${A}`,"Content-Type: text/plain; charset=utf-8","Content-Transfer-Encoding: base64","",b64u(texto).replace(/.{1,76}/g,"$&\r\n"),
+    `--${A}`,"Content-Type: text/html; charset=utf-8","Content-Transfer-Encoding: base64","",b64u(html).replace(/.{1,76}/g,"$&\r\n"),`--${A}--`,"",
+    `--${B}`,`Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${nombre}"`,`Content-Disposition: attachment; filename="${nombre}"`,"Content-Transfer-Encoding: base64","",b64b(buf),`--${B}--`,""].join("\r\n");
+  await browserDownloads.save({filename:`Correo comite bono ${S.corto.toLowerCase()}.eml`.normalize("NFD").replace(/[\u0300-\u036f]/g,""),data:new Blob([eml],{type:"message/rfc822"})});
+  toast(cf.para?"Correo listo: ábrelo (doble clic) y en Outlook pulsa Enviar":"Correo listo, pero falta el correo de RH: escríbelo en Integrantes y correo");
 }
 /* ----- eventos ----- */
 const bnOn=()=>view==="comite"&&esDueno();
 function bnGuardarJust(key,nota){ const w=bnLoad(bnLun); w.just[key]=nota; bnSave(bnLun,w); }
 $("#board").addEventListener("click",e=>{
   if(!bnOn()) return; const b=e.target.closest("[data-bn]"); if(!b||b.tagName==="INPUT") return; const a=b.dataset.bn, ro=!!bnC.wk.cerrada;
+  if(a==="cfgsave"){ const m=$("#bnCfgM").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(m.length<3){ toast("Escribe al menos 3 integrantes con voto"); return $("#bnCfgM").focus(); }
+    store.set("pp.own.bonoCfg",{miembros:m,moderador:$("#bnCfgMod").value.trim()||BN_CFG_DEF.moderador,para:$("#bnCfgPara").value.trim(),cc:$("#bnCfgCc").value.trim(),firma:$("#bnCfgFirma").value});
+    toast("Integrantes y correo guardados"); return renderComite(`[data-bn="cfgsave"]`); }
   if(a==="prev") return bnIr(isoMinus(bnLun,7));
   if(a==="next"){ if(bnLun<lunDe(hoyISO())) bnIr(isoMinus(bnLun,-7)); return; }
   if(a==="imp-lista") return bnImprimir(bnHtmlLista(bnC),"bp-lista");
   if(a==="av-no"){ bnAviso=""; return renderComite(`[data-bn="rh"][data-w="xls"]`); }
   if(a==="rh"||a==="rh-ok"){
     if(a==="rh"&&!bnC.wk.cerrada){ bnAviso="rh"; renderComite("#bnAv button"); return; }
-    bnAviso=""; if(b.dataset.w==="xls"){ b.disabled=true; bnExcel().catch(err=>toast(err&&err.code==="declined"?"Descarga cancelada":"No se pudo generar el archivo")).finally(()=>{ renderComite(); }); }
+    bnAviso=""; if(b.dataset.w==="eml"){ b.disabled=true; bnCorreo().catch(err=>{ console.error("correo",err); toast(err&&err.code==="declined"?"Descarga cancelada":"No se pudo preparar el correo"); }).finally(()=>{ renderComite(); }); return; }
+    if(b.dataset.w==="xls"){ b.disabled=true; bnExcel().catch(err=>toast(err&&err.code==="declined"?"Descarga cancelada":"No se pudo generar el archivo")).finally(()=>{ renderComite(); }); }
     else { renderComite(); bnImprimir(bnHtmlRH(bnC),"bp-rh"); } return; }
   if(ro&&a!=="reabrir") return;
   if(a==="cerrar"){ const n=bnC.T.no; return bnConfirmar(b,`Confirmar: cerrar con ${n} que no ${n===1?"recibe":"reciben"}`,bnCerrarSemana); }
@@ -3288,6 +3380,13 @@ $("#board").addEventListener("click",e=>{
     if(!v){ er.textContent="Escribe una nota corta, por ejemplo: permiso verbal del supervisor."; er.hidden=false; $("#bnJin").focus(); return; }
     bnGuardarJust(b.dataset.k,v); bnEd=null; return renderComite(); }
   if(a==="vopen") return bnAbrirEd({tipo:"veto",nom:b.dataset.nom});
+  if(a==="topen") return bnAbrirEd({tipo:"voto",nom:b.dataset.nom});
+  if(a==="tsave"){ const votos={}; document.querySelectorAll('#board .bn-votos input[type=radio]:checked').forEach(x=>{ votos[x.dataset.m]=x.value; });
+    const er=$("#bnErr"); if(!Object.keys(votos).length){ er.textContent="Marca el voto de al menos un integrante."; er.hidden=false; return; }
+    const w=bnLoad(bnLun); w.voto[b.dataset.nom]={votos,tema:$("#bnTema").value.trim(),en:new Date().toISOString()}; bnSave(bnLun,w); bnEd=null;
+    const vr=bnVotoRes({votos}); toast(`Votación guardada: ${bnVotoRes2Txt(vr)}`);
+    return renderComite(`[data-bn="topen"][data-nom="${b.dataset.nom}"]`); }
+  if(a==="tquit"){ const w=bnLoad(bnLun); delete w.voto[b.dataset.nom]; bnSave(bnLun,w); bnEd=null; return renderComite(`[data-bn="topen"][data-nom="${b.dataset.nom}"]`); }
   if(a==="vsave"){ const m=[...document.querySelectorAll('#board input[name="bnMot"]:checked')].map(x=>x.value), otra=$("#bnOtra").value.trim(), er=$("#bnErr");
     if(!m.length&&!otra){ er.textContent="Elige al menos un motivo o escribe otro motivo."; er.hidden=false; return; }
     const w=bnLoad(bnLun); w.veto[b.dataset.nom]={m,otra,por:$("#bnPor").value,evid:$("#bnEvid").value.trim()}; bnSave(bnLun,w); bnEd=null;
