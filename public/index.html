@@ -305,6 +305,40 @@ body.movmode .chip{cursor:grab}
 /* ---------- comité de bono (solo gerente) ---------- */
 body.v-comite .planonly,body.v-comite .asisonly,body.v-comite .dayonly,body.v-comite aside{display:none!important}
 body.v-comite .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px}
+body.v-mc .planonly,body.v-mc .asisonly,body.v-mc .dayonly,body.v-mc aside{display:none!important}
+body.v-mc .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px}
+.mc-who{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.mc-who label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.mc-who input,.mc-who select,.mc-f input,.mc-f textarea,.mc-f select{border:1px solid var(--rule);border-radius:var(--radius);padding:8px 10px;background:var(--soft);color:var(--ink);font:inherit;font-size:15px}
+.mc-who #mcNom{width:120px;font-size:18px;font-variant-numeric:tabular-nums}
+.mc-per{font-size:15px;padding:8px 0}
+.mc-per b{font-size:16px}
+.mc-f{display:flex;flex-direction:column;gap:14px}
+.mc-f fieldset{border:0;margin:0;padding:0;min-width:0}
+.mc-f legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
+.mc-f .lab{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.mc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px 18px}
+.mc-g h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.mc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mc-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid var(--rule);border-radius:18px;background:var(--panel);font-size:14px;cursor:pointer;line-height:1.25}
+.mc-chip input{position:absolute;opacity:0;width:1px;height:1px}
+.mc-chip:has(input:checked){background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.mc-chip:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.mc-chip.conf:has(input:checked){background:var(--err);border-color:var(--err)}
+.mc-seg{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--soft)}
+.mc-seg .lab{flex:1 1 220px}
+.mc-acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.mc-reloj{font-family:var(--cond);font-size:20px;font-variant-numeric:tabular-nums}
+.mc-reloj.tarde{color:var(--err)}
+.mc-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.mc-tbl th,.mc-tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--soft);vertical-align:top}
+.mc-tbl th{font-size:13px;color:var(--muted);font-weight:600}
+.mc-tbl td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--rule);background:var(--soft);margin:0 4px 4px 0}
+.mc-tag.ok{border-color:var(--ok);color:var(--ok)} .mc-tag.seg{border-color:var(--warn);color:var(--warn)} .mc-tag.venc{border-color:var(--err);color:var(--err);font-weight:600} .mc-tag.conf{border-color:var(--err);color:var(--err)}
+.mc-ed td{background:var(--soft)}
+.mc-ed .mc-acts{margin-top:8px}
+@media (max-width:760px){.mc-tbl thead{display:none}.mc-tbl tr{display:block;border-bottom:1px solid var(--rule);padding:8px 0}.mc-tbl td{display:block;border:0;padding:2px 0}}
 .bn{font-size:16px;line-height:1.5}
 .bn-sem{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .bn-sem .btn,.bn-b{min-height:44px;padding:0 14px;font-size:14px}
@@ -722,6 +756,7 @@ body.booting>header.top,body.booting>.toolbar,body.booting>.layout{display:none!
   <button data-v="bitacora" role="tab">Bitácora</button>
   <button data-v="maquinas" role="tab">Máquinas</button>
   <button data-v="comite" role="tab" id="tabComite">Comité de bono</button>
+  <button data-v="mc" role="tab" id="tabMC">Miércoles ciudadano</button>
 </div>
 
 
@@ -954,10 +989,11 @@ const BASE_ROSTER = [];
 // vacantes y faltas del archivo "Detalle de asistencia" (13-nov-2026)
 const BASE_VAC = [];
 const BASE_ASIS = {};
-const APP_VERSION = "3.7";
-const APP_FECHA = "2026-12-08";
+const APP_VERSION = "3.8";
+const APP_FECHA = "2026-12-09";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
+  ["3.8","2026-12-09","Nueva sección Miércoles ciudadano (solo el dueño): audiencia semanal de 90 minutos con Recursos humanos y el sindicato. Primero se revisan los compromisos pendientes; después cada caso se captura con la nómina (o como planteamiento colectivo por área), temas en casillas, lo que plantea y el resultado: resuelto en la sesión, no procede o requiere seguimiento con responsable, compromiso y fecha. Reloj de la sesión, casos confidenciales (acoso o violencia laboral se marcan solos), avances y cierre de compromisos de sesiones anteriores, reporte para imprimir con firmas, Excel y correo listo para Outlook."],
   ["3.7","2026-12-08","Comité de bono ajustado a las reglas de DG y sindicato: la votación es solo sobre vetos. Un veto se aplica con mayoría a favor y al menos 3 votos; con empate o menos de 3 votos no procede. Las faltas y retardos ya no se votan: solo se justifican. El editor muestra el motivo, quién propuso y la evidencia del veto; Quitar veto borra también su votación. Excel (hoja Votaciones de vetos), PDF y correo con la misma regla."],
   ["3.6","2026-12-08","Comité de bono. Votación por persona cuando hay desacuerdo: cada integrante vota procede, no procede, se abstiene o no asistió, con el motivo del desacuerdo; el moderador no vota. Decide la mayoría con al menos 3 votos; con empate o menos de 3 votos queda lo que dicen las reglas, y la restricción de gerencia no se vota. Cada voto queda registrado en la semana, en la foto del cierre, en el Excel (hoja Votaciones) y en el PDF para RH. Integrantes, moderador y correo de RH se editan en la sección Integrantes y correo a RH. Nuevo botón Preparar correo para RH: descarga un correo con el resumen y el Excel adjunto que Outlook abre como borrador listo para enviar. La restricción de gerencia cuenta desde la semana en que se agregó la persona."],
   ["3.5","2026-12-08","Lista de personal sin tiempo extra ni bono (Plantilla y vacantes): la ven todos y solo el dueño la cambia. Quien está en la lista no se puede marcar en tiempo extra (con clic, arrastre, Toda el área o la línea, Pegar nóminas, Completar o Pasar a tiempo extra ni en las áreas que siempre entran); sí en tiempo normal o permuta. Su ficha lleva la etiqueta SIN TE, la regla de departamento completo no la exige y si ya estaba en tiempo extra en un plan aparece un error que bloquea el folio con botón para quitarla. En el Comité de bono sale como No recibe por restricción de gerencia."],
@@ -1066,7 +1102,7 @@ let byNom = {};
 let fecha = store.get("pp.lastDate", hoyISO());
 let plan;             // {assign:{nom:{m,h}}, folio, semana, rutas, costoRuta, comedor}
 let brushM = "TE", brushH = null;
-let view = store.get("pp.view", READONLY?"reporte":"plan"); if(!["plan","asis","plantilla","reporte","bitacora","maquinas","comite"].includes(view)||(view==="comite"&&!esDueno())) view="plan";
+let view = store.get("pp.view", READONLY?"reporte":"plan"); if(!["plan","asis","plantilla","reporte","bitacora","maquinas","comite","mc"].includes(view)||((view==="comite"||view==="mc")&&!esDueno())) view="plan";
 let brushA = "F";
 let lblMode = store.get("pp.lbl","nombre");
 let vacs = store.get("pp.vac",null);
@@ -1340,7 +1376,7 @@ function commit(){autoInclude();savePlan();render()}
 
 /* ---------- render ---------- */
 function renderViews(){
-  document.body.classList.remove("v-plan","v-asis","v-plantilla","v-reporte","v-bitacora","v-maquinas","v-comite"); document.body.classList.add("v-"+view);
+  document.body.classList.remove("v-plan","v-asis","v-plantilla","v-reporte","v-bitacora","v-maquinas","v-comite","v-mc"); document.body.classList.add("v-"+view);
   document.body.classList.toggle("ro",READONLY); document.body.classList.toggle("srv",!!SRV);
   document.querySelectorAll("#views button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===view);b.setAttribute("aria-selected",b.dataset.v===view)});
 }
@@ -1634,6 +1670,7 @@ function render(){
   if(view==="bitacora"){ renderBitacora(); return; }
   if(view==="maquinas"){ renderMaquinas(true); return; }
   if(view==="comite"){ renderComite(); return; }
+  if(view==="mc"){ renderMC(); return; }
   if(view==="plantilla"){ renderPlantilla(); return; }
   renderHeader();renderToolbar();renderBoard();
   if(view==="asis") renderSideAsis(); else renderSide();
@@ -3411,7 +3448,221 @@ $("#board").addEventListener("change",e=>{
 $("#board").addEventListener("input",e=>{ if(bnOn()&&e.target.id==="bnQ"){ bnFlt.q=e.target.value; bnRenderLista(); } });
 $("#board").addEventListener("keydown",e=>{ if(bnOn()&&e.key==="Escape"&&bnEd){ e.preventDefault(); bnCerrarEd(); }
   if(bnOn()&&e.key==="Enter"&&bnEd&&e.target.matches("#bnJin,#bnOtra")){ e.preventDefault(); $('#board [data-bn="jsave"],#board [data-bn="vsave"]')?.click(); } });
+/* ---------- miércoles ciudadano (solo dueño): audiencia semanal con RH y sindicato ---------- */
+const MC_TEMAS=[
+  ["Pago",[["PAG","Pago de nómina incompleto o con error"],["TEX","Tiempo extra o permuta sin pagar"],["BON","Bono"],["DES","Descuentos"],["VAL","Vales o fondo de ahorro"]]],
+  ["Prestaciones",[["VAC","Vacaciones"],["PRM","Permisos"],["INC","Incapacidad o IMSS"],["INF","Infonavit o Fonacot"],["PRE","Prestación por cumpleaños, nacimiento o defunción"]]],
+  ["Trabajo",[["HOR","Horario o turno"],["ATE","Reparto del tiempo extra"],["CAM","Cambio de área o puesto"],["CAR","Carga de trabajo"],["CAP","Capacitación"]]],
+  ["Condiciones",[["EPP","Equipo de protección personal"],["HER","Herramienta o equipo de trabajo"],["SEG","Condición insegura"],["INS","Baños, comedor o vestidores"],["TRA","Transporte"],["UNI","Uniforme"]]],
+  ["Trato",[["SUP","Trato del supervisor"],["COM","Conflicto con compañeros"],["ACO","Acoso o violencia laboral"]]],
+  ["Otros",[["MEJ","Propuesta de mejora"],["PER","Asunto personal o familiar"],["OTR","Otro"]]]];
+const MC_TEMA=Object.fromEntries(MC_TEMAS.flatMap(([,l])=>l));
+const MC_RESP=["Recursos humanos","Nómina","Producción","Mantenimiento","Seguridad e higiene","Almacén","Calidad","Sindicato","Dirección general"];
+const MC_RES={M:"Resuelto en la sesión",S:"Requiere seguimiento",N:"No procede (se explicó)"};
+const MC_CONF=new Set(["ACO"]);   // estos temas se marcan confidenciales solos
+const mcKey=d=>"pp.own.mc."+d;
+function mcCfg(){ return Object.assign({rh:"",sind:"",gerente:"Samir Aceves",para:"",cc:"",firma:"Samir Aceves\nGerente de operaciones",dur:90},store.get("pp.own.mcCfg",{})||{}); }
+function mcLoad(d){ const x=store.get(mcKey(d),null)||{}; x.casos||=[]; return x; }
+function mcSave(d,x){ store.set(mcKey(d),x); const ix=new Set(store.get("pp.own.mcDates",[])); ix.add(d); store.set("pp.own.mcDates",[...ix].sort()); }
+const mcProxMie=d=>isoMinus(d,-((3-dowDe(d)+7)%7));                 // el miércoles de esa semana o el siguiente
+const mcFTxt=d=>`${DSL[dowDe(d)]} ${+d.slice(8,10)} de ${MESL[+d.slice(5,7)-1]} de ${d.slice(0,4)}`;
+const mcFD=d=>`${+d.slice(8,10)} de ${MESL[+d.slice(5,7)-1]} de ${d.slice(0,4)}`, mcDMY=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`:"";
+const mcFC=d=>`${+d.slice(8,10)} ${MES3[+d.slice(5,7)-1]}`;
+let mcFecha=null, mcEdit=null, mcSegEd=null, mcTick=null;
+function mcTodos(){ return store.get("pp.own.mcDates",[]).flatMap(d=>mcLoad(d).casos.map(c=>({...c,ses:d}))); }
+function mcAbiertos(){ return mcTodos().filter(c=>c.res==="S"&&!c.cierre).sort((a,b)=>(a.fcomp||"9")<(b.fcomp||"9")?-1:1); }
+function mcQuien(c){ if(c.col) return `Colectivo · ${areaTtl(c.area)}`; return `${c.nom} · ${c.nombre}`; }
+function mcTemasTxt(c){ return (c.temas||[]).map(k=>MC_TEMA[k]||k).join(", "); }
+function mcRelojTxt(x){ const cf=mcCfg(); if(!x.inicio) return {t:`Sesión de ${cf.dur} min sin iniciar`,tarde:false};
+  const fin=x.fin?new Date(x.fin):new Date(), m=Math.max(0,Math.round((fin-new Date(x.inicio))/6e4)), n=x.casos.length;
+  return {t:`${x.fin?"Terminó":"En curso"}: ${m} de ${cf.dur} min · ${n} ${n===1?"caso":"casos"}${n?` · ${(m/n).toFixed(1)} min por caso`:""}`,tarde:m>cf.dur}; }
+function mcFormHTML(c){
+  c=c||{temas:[],res:"",resp:[],fcomp:isoMinus(mcFecha,-7)};
+  const chip=(name,val,txt,on,cls)=>`<label class="mc-chip${cls?" "+cls:""}"><input type="checkbox" name="${name}" value="${esc(val)}"${on?" checked":""}><span>${esc(txt)}</span></label>`;
+  const p=c.nom?byNom[c.nom]:null;
+  return `<section class="panel"><h3>${mcEdit?"Editar caso":"Registrar caso"}</h3><div class="mc-f" id="mcForm">
+    <div class="mc-who">
+      <label>Nómina<input id="mcNom" list="mcNoms" inputmode="numeric" autocomplete="off" value="${esc(c.nom||"")}"${c.col?" disabled":""}></label>
+      <datalist id="mcNoms">${people.map(x=>`<option value="${x.nom}">${esc(x.nombre)}</option>`).join("")}</datalist>
+      <div class="mc-per" id="mcPer">${p?mcPerTxt(p):`<span class="hint">Escribe la nómina para ver nombre, área y puesto.</span>`}</div>
+      <label class="bn-chk" style="flex-direction:row;align-items:center"><input type="checkbox" id="mcCol"${c.col?" checked":""}> Planteamiento colectivo</label>
+      <label id="mcAreaW"${c.col?"":" hidden"}>Área<select id="mcArea">${AREAS_ORD().map(k=>`<option value="${esc(k)}"${c.area===k?" selected":""}>${esc(areaTtl(k))}</option>`).join("")}</select></label>
+    </div>
+    <fieldset><legend>Tema · marca todos los que apliquen</legend><div class="mc-g">${MC_TEMAS.map(([g,l])=>`<div><h4>${g}</h4><div class="mc-chips">${l.map(([k,t])=>chip("mcT",k,t,c.temas.includes(k),MC_CONF.has(k)?"conf":"")).join("")}</div></div>`).join("")}</div></fieldset>
+    <label class="lab">Lo que plantea<textarea id="mcDesc" rows="2" maxlength="400" placeholder="En pocas palabras: qué pasó, desde cuándo, a quién afecta">${esc(c.desc||"")}</textarea></label>
+    <fieldset><legend>Resultado</legend><div class="mc-chips" role="radiogroup">${Object.entries(MC_RES).map(([k,t])=>`<label class="mc-chip"><input type="radio" name="mcRes" value="${k}"${c.res===k?" checked":""}><span>${t}</span></label>`).join("")}</div></fieldset>
+    <label class="lab" id="mcRespW"${c.res==="M"||c.res==="N"?"":" hidden"}>Respuesta que se le dio<input id="mcRespTxt" maxlength="300" value="${esc(c.respuesta||"")}"></label>
+    <div class="mc-seg" id="mcSegW"${c.res==="S"?"":" hidden"}>
+      <fieldset style="flex:1 1 100%"><legend>Responsable</legend><div class="mc-chips">${MC_RESP.map(r=>chip("mcR",r,r,(c.resp||[]).includes(r))).join("")}</div></fieldset>
+      <label class="lab">Compromiso<input id="mcComp" maxlength="300" value="${esc(c.comp||"")}" placeholder="Qué se va a hacer"></label>
+      <label class="lab" style="flex:0 0 auto">Fecha compromiso<input type="date" id="mcFcomp" value="${esc(c.fcomp||"")}"></label>
+    </div>
+    <label class="bn-chk"><input type="checkbox" id="mcConf"${c.conf?" checked":""}> Confidencial: no sale con nombre ni detalle en el reporte, el Excel ni el correo</label>
+    <p class="bn-err" id="mcErr" role="alert" hidden></p>
+    <div class="mc-acts"><button class="btn primary" data-mc="save">${mcEdit?"Guardar cambios":"Guardar caso"}</button><button class="btn" data-mc="limpiar">${mcEdit?"Cancelar":"Limpiar"}</button><span class="hint">Ctrl + Enter guarda</span></div>
+  </div></section>`;
+}
+const mcPerTxt=p=>`<b>${esc(p.nombre)}</b> · ${esc(areaTtl(p.area))} · ${esc(p.puesto||"sin puesto")}`;
+function mcCasosHTML(x){
+  if(!x.casos.length) return `<p class="hint">Aún no hay casos en esta sesión. Registra el primero arriba.</p>`;
+  return `<table class="mc-tbl"><thead><tr><th>#</th><th>Hora</th><th>Quién</th><th>Tema</th><th>Resultado</th><th></th></tr></thead><tbody>${x.casos.map((c,i)=>`<tr>
+    <td class="n">${i+1}</td><td class="n">${esc(c.hora||"")}</td>
+    <td>${esc(mcQuien(c))}${c.conf?` <span class="mc-tag conf">Confidencial</span>`:""}</td>
+    <td>${esc(mcTemasTxt(c))}${c.desc?`<br><span class="hint">${esc(c.desc)}</span>`:""}</td>
+    <td><span class="mc-tag ${c.res==="S"?"seg":"ok"}">${esc(MC_RES[c.res]||"")}</span>${c.res==="S"?`<br><span class="hint">${esc((c.resp||[]).join(", "))} · ${esc(c.comp||"")}${c.fcomp?` · para el ${mcFC(c.fcomp)}`:""}</span>`:c.respuesta?`<br><span class="hint">${esc(c.respuesta)}</span>`:""}${c.cierre?`<br><span class="mc-tag ok">Cerrado el ${mcFC(c.cierre.fecha)}</span>`:""}</td>
+    <td class="n"><button class="btn small" data-mc="edit" data-id="${c.id}">Editar</button> <button class="btn small" data-mc="del" data-id="${c.id}">Borrar</button></td></tr>`).join("")}</tbody></table>`;
+}
+function mcSegHTML(){
+  const ab=mcAbiertos(), hoy=hoyISO();
+  if(!ab.length) return `<p class="hint">Sin compromisos pendientes.</p>`;
+  return `<table class="mc-tbl"><thead><tr><th>Sesión</th><th>Quién</th><th>Tema y compromiso</th><th>Responsable</th><th>Fecha compromiso</th><th></th></tr></thead><tbody>${ab.map(c=>{ const venc=c.fcomp&&c.fcomp<hoy, ult=(c.avances||[]).slice(-1)[0];
+    const fila=`<tr><td class="n">${mcFC(c.ses)}<br><span class="hint">${(n=>n<=0?"hoy":n===1?"hace 1 día":`hace ${n} días`)(Math.round((Date.parse(hoy)-Date.parse(c.ses))/864e5))}</span></td>
+    <td>${esc(mcQuien(c))}${c.conf?` <span class="mc-tag conf">Confidencial</span>`:""}</td>
+    <td>${esc(mcTemasTxt(c))}<br><span class="hint">${esc(c.comp||"Sin compromiso escrito")}</span>${ult?`<br><span class="hint">Último avance (${mcFC(ult.fecha)}): ${esc(ult.nota)}</span>`:""}</td>
+    <td>${esc((c.resp||[]).join(", "))}</td>
+    <td class="n">${c.fcomp?`<span class="mc-tag ${venc?"venc":"seg"}">${venc?"Vencido · ":""}${mcFC(c.fcomp)}</span>`:"—"}</td>
+    <td class="n"><button class="btn small" data-mc="avance" data-id="${c.id}" data-ses="${c.ses}">Registrar avance</button> <button class="btn small" data-mc="cerrar" data-id="${c.id}" data-ses="${c.ses}">Cerrar</button></td></tr>`;
+    const ed=mcSegEd&&mcSegEd.id===c.id?`<tr class="mc-ed"><td colspan="6"><label class="lab" style="display:flex;flex-direction:column;gap:4px">${mcSegEd.tipo==="cerrar"?"Respuesta final al trabajador":"Avance"}<input id="mcSegNota" maxlength="300" style="border:1px solid var(--rule);border-radius:var(--radius);padding:8px 10px;font:inherit"></label>
+      <div class="mc-acts"><button class="btn primary" data-mc="segok" data-id="${c.id}" data-ses="${c.ses}">${mcSegEd.tipo==="cerrar"?"Cerrar caso":"Guardar avance"}</button><button class="btn" data-mc="segno">Cancelar</button></div><p class="bn-err" id="mcSegErr" role="alert" hidden></p></td></tr>`:"";
+    return fila+ed; }).join("")}</tbody></table>`;
+}
+function mcCalc(d){ const x=mcLoad(d), C=x.casos, ab=mcAbiertos(), hoy=hoyISO();
+  const temas={}, resp={}; C.forEach(c=>{ (c.temas||[]).forEach(k=>temas[k]=(temas[k]||0)+1); (c.res==="S"?c.resp||[]:[]).forEach(r=>resp[r]=(resp[r]||0)+1); });
+  const movs=mcTodos().filter(c=>c.ses<d).flatMap(c=>[...(c.avances||[]).filter(a=>a.ses===d).map(a=>({c,tipo:"Avance",nota:a.nota})),...(c.cierre&&c.cierre.ses===d?[{c,tipo:"Cierre",nota:c.cierre.nota}]:[])]);
+  return {x,C,n:C.length,mom:C.filter(c=>c.res==="M").length,no:C.filter(c=>c.res==="N").length,seg:C.filter(c=>c.res==="S").length,
+    prev:ab.filter(c=>c.ses<d).length,venc:ab.filter(c=>c.fcomp&&c.fcomp<hoy).length,temas,resp,movs,ab}; }
+function renderMC(foco){
+  if(!esDueno()){ view="plan"; render(); return; }
+  if(!mcFecha) mcFecha=mcProxMie(hoyISO());
+  const K=mcCalc(mcFecha), x=K.x, cf=mcCfg(), rj=mcRelojTxt(x), ed=mcEdit?x.casos.find(c=>c.id===mcEdit):null, sy=window.scrollY;
+  const tiles=[{l:"Atendidos",v:K.n,s:`en la sesión del ${mcFC(mcFecha)}`},{l:"Resueltos en la sesión",v:K.mom,s:K.no?`más ${K.no} que no ${K.no===1?"procede":"proceden"} (se explicó)`:"Con respuesta en el momento"},
+    {l:"Con seguimiento",v:K.seg,s:"Compromisos nuevos de esta sesión"},{l:"Pendientes anteriores",v:K.prev,s:"De sesiones pasadas, sin cerrar"},{l:"Vencidos",v:K.venc,s:"Compromisos con fecha pasada"}];
+  $("#board").innerHTML=`<div class="rep bn mc">
+    <div class="rep-head"><div style="flex:1;min-width:240px"><h2>Miércoles ciudadano</h2><p>Audiencia semanal de ${cf.dur} minutos para escuchar a los sindicalizados con Recursos humanos, el sindicato y la gerencia de operaciones. Cada caso se resuelve en la sesión o sale con responsable y fecha de compromiso.</p></div></div>
+    <div class="bn-sem noprint" role="group" aria-label="Sesión"><button class="btn bn-nav" data-mc="prev" aria-label="Miércoles anterior">‹</button><span class="bn-semlbl" aria-live="polite">${mcFTxt(mcFecha)}</span><button class="btn bn-nav" data-mc="next" aria-label="Miércoles siguiente">›</button>
+      <span class="mc-reloj${rj.tarde?" tarde":""}" id="mcReloj">${esc(rj.t)}</span>
+      ${x.inicio&&!x.fin?`<button class="btn" data-mc="fin">Terminar sesión</button>`:x.inicio?`<button class="btn" data-mc="reanudar">Reanudar</button>`:`<button class="btn primary" data-mc="inicio">Iniciar sesión</button>`}</div>
+    <section class="kpi5" aria-label="Resumen de la sesión">${tiles.map(t=>`<div class="tile"><div class="lbl">${t.l}</div><div class="val">${t.v}</div><div class="sub">${t.s}</div></div>`).join("")}</section>
+    <section class="panel noprint"><h3>Primero: compromisos pendientes · ${K.ab.length}</h3><p class="ps">Empieza la sesión revisando lo que quedó pendiente. Si los compromisos no se cierran, la gente deja de venir.</p>${mcSegHTML()}</section>
+    ${mcFormHTML(ed)}
+    <section class="panel noprint"><h3>Casos de esta sesión · ${K.n}</h3>${mcCasosHTML(x)}</section>
+    <section class="panel noprint"><h3>Reporte de la sesión</h3><p class="ps">El reporte lleva los casos, los compromisos con responsable y fecha, y los avances de casos anteriores. Los casos confidenciales salen sin nombre ni detalle.</p>
+      <div class="bn-acts"><button class="btn bn-b" data-mc="imp">Imprimir o guardar PDF</button><button class="btn bn-b" data-mc="xls">Descargar Excel</button><button class="btn bn-b" data-mc="eml">Preparar correo</button></div></section>
+    <section class="panel noprint bn-cfg"><details${cf.para&&cf.rh&&cf.sind?"":" open"}><summary><b>Asistentes y correo</b>${cf.rh?` · ${esc(cf.rh)}`:""}${cf.sind?` · ${esc(cf.sind)}`:""}${cf.para?` · para ${esc(cf.para)}`:" · falta el correo"}</summary>
+      <div class="bn-flt" style="margin-top:12px;align-items:flex-start">
+        <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:10px">
+          <label>Recursos humanos (nombre)<input type="text" id="mcCfgRh" value="${esc(cf.rh)}"></label>
+          <label>Sindicato (nombre)<input type="text" id="mcCfgSind" value="${esc(cf.sind)}"></label>
+          <label>Gerencia de operaciones (nombre)<input type="text" id="mcCfgGer" value="${esc(cf.gerente)}"></label></div>
+        <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:10px">
+          <label>Para (correo)<input type="text" id="mcCfgPara" value="${esc(cf.para)}" placeholder="nombre@empresa.com"></label>
+          <label>Con copia (separa con coma)<input type="text" id="mcCfgCc" value="${esc(cf.cc)}"></label>
+          <label>Duración de la sesión (min)<input type="number" id="mcCfgDur" min="15" max="240" value="${cf.dur}"></label></div>
+        <label style="flex:1 1 220px">Firma del correo<textarea id="mcCfgFirma">${esc(cf.firma)}</textarea></label></div>
+      <div class="bn-edact"><button class="btn bn-b" data-mc="cfgsave">Guardar asistentes y correo</button></div></details></section>
+    <footer class="rep-foot"><h4>Cómo funciona</h4><ul>
+      <li>Antes: el sindicato y los coordinadores avisan a la gente y hacen la lista de turnos. Con 90 minutos caben de 12 a 15 casos de 5 a 6 minutos; lo que no alcance pasa primero a la siguiente semana.</li>
+      <li>Durante: primero se revisan los compromisos pendientes; después se escucha a cada persona. Lo que se puede resolver ahí, se resuelve; lo demás sale con responsable, compromiso y fecha.</li>
+      <li>Después: el reporte se manda el mismo día. El siguiente miércoles se informa qué se cumplió.</li>
+      <li>No sustituye el procedimiento de quejas de la NOM-035 ni la negociación del contrato colectivo: los casos de acoso o violencia laboral se marcan como confidenciales y se canalizan por ese procedimiento.</li></ul></footer></div>`;
+  window.scrollTo(0,sy);
+  clearInterval(mcTick); if(x.inicio&&!x.fin) mcTick=setInterval(()=>{ if(view!=="mc"){ clearInterval(mcTick); return; } const e=$("#mcReloj"); if(e){ const r=mcRelojTxt(mcLoad(mcFecha)); e.textContent=r.t; e.classList.toggle("tarde",r.tarde); } },30000);
+  if(foco){ const el=typeof foco==="string"?$(foco):foco; if(el) el.focus(); }
+}
+function mcLeerForm(){
+  const col=$("#mcCol").checked, nom=pad4($("#mcNom").value.replace(/\D/g,"")||"0"), p=byNom[nom];
+  const temas=[...document.querySelectorAll('#mcForm input[name="mcT"]:checked')].map(x=>x.value);
+  const res=(document.querySelector('#mcForm input[name="mcRes"]:checked')||{}).value||"";
+  const resp=[...document.querySelectorAll('#mcForm input[name="mcR"]:checked')].map(x=>x.value);
+  const e=[]; if(!col&&!p) e.push("Escribe una nómina activa o marca planteamiento colectivo"); if(!temas.length) e.push("marca al menos un tema"); if(!res) e.push("elige el resultado");
+  if(res==="S"&&!resp.length) e.push("elige quién da seguimiento"); if(res==="S"&&!$("#mcFcomp").value) e.push("pon la fecha compromiso");
+  if(e.length) return {err:e.join("; ").replace(/^./,m=>m.toUpperCase())+"."};
+  return {c:{col,nom:col?"":nom,nombre:col?"":p.nombre,area:col?$("#mcArea").value:p.area,puesto:col?"":(p.puesto||""),temas,desc:$("#mcDesc").value.trim(),res,
+    respuesta:res!=="S"?$("#mcRespTxt").value.trim():"",resp:res==="S"?resp:[],comp:res==="S"?$("#mcComp").value.trim():"",fcomp:res==="S"?$("#mcFcomp").value:"",conf:$("#mcConf").checked}};
+}
+function mcGuardar(){
+  const r=mcLeerForm(), er=$("#mcErr"); if(r.err){ er.textContent=r.err; er.hidden=false; return; }
+  const x=mcLoad(mcFecha), d=new Date(), hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  if(mcEdit){ const i=x.casos.findIndex(c=>c.id===mcEdit); if(i>=0) x.casos[i]={...x.casos[i],...r.c}; }
+  else x.casos.push({id:"c"+Date.now().toString(36),hora:hm,...r.c,avances:[]});
+  mcSave(mcFecha,x); toast(mcEdit?"Caso actualizado":`Caso ${x.casos.length} guardado`); mcEdit=null; renderMC("#mcNom");
+}
+const mcCaso=(ses,id)=>{ const x=mcLoad(ses); return {x,c:x.casos.find(c=>c.id===id)}; };
+/* ----- reporte ----- */
+function mcFilasRep(K){ return K.C.map((c,i)=>c.conf?{i:i+1,hora:c.hora,quien:"Caso confidencial",area:c.col?areaTtl(c.area):"",temas:"Canalizado por el procedimiento confidencial",desc:"",res:MC_RES[c.res]||"",seg:c.res==="S"?`${(c.resp||[]).join(", ")}${c.fcomp?` · para el ${mcFC(c.fcomp)}`:""}`:""}
+  :{i:i+1,hora:c.hora,quien:c.col?"Colectivo":`${c.nom} · ${c.nombre}`,area:areaTtl(c.area),temas:mcTemasTxt(c),desc:c.desc,res:MC_RES[c.res]||"",seg:c.res==="S"?`${(c.resp||[]).join(", ")} · ${c.comp}${c.fcomp?` · para el ${mcFC(c.fcomp)}`:""}`:c.respuesta}); }
+function mcHtmlRep(){ const K=mcCalc(mcFecha), cf=mcCfg(), rj=mcRelojTxt(K.x), F=mcFilasRep(K), hoy=hoyISO();
+  const cnt=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+  return `<div class="bp"><h1>Miércoles ciudadano · ${mcFD(mcFecha)}</h1><p>Asistentes: ${esc([cf.rh&&`${cf.rh} (Recursos humanos)`,cf.sind&&`${cf.sind} (sindicato)`,cf.gerente&&`${cf.gerente} (gerencia de operaciones)`].filter(Boolean).join(", ")||"sin registrar")} · ${esc(rj.t)}</p>
+    <p>Atendidos ${K.n} · resueltos en la sesión ${K.mom} · no procede ${K.no} · con seguimiento ${K.seg} · pendientes de sesiones anteriores ${K.prev} (vencidos ${K.venc})</p>
+    ${F.length?`<table><colgroup><col style="width:24px"><col style="width:40px"><col style="width:130px"><col style="width:80px"><col><col style="width:90px"><col style="width:150px"></colgroup><thead><tr><th>#</th><th>Hora</th><th>Quién</th><th>Área</th><th>Tema y planteamiento</th><th>Resultado</th><th>Respuesta o seguimiento</th></tr></thead><tbody>${F.map(f=>`<tr><td>${f.i}</td><td>${esc(f.hora||"")}</td><td>${esc(f.quien)}</td><td>${esc(f.area)}</td><td>${esc(f.temas)}${f.desc?`<br>${esc(f.desc)}`:""}</td><td>${esc(f.res)}</td><td>${esc(f.seg||"")}</td></tr>`).join("")}</tbody></table>`:"<p>Sin casos registrados.</p>"}
+    ${K.movs.length?`<h2 style="font-size:14px;margin:14px 0 6px">Avances de casos anteriores</h2><table><thead><tr><th style="width:60px">Sesión</th><th style="width:150px">Quién</th><th style="width:60px">Tipo</th><th>Nota</th></tr></thead><tbody>${K.movs.map(m=>`<tr><td>${mcFC(m.c.ses)}</td><td>${esc(m.c.conf?"Caso confidencial":mcQuien(m.c))}</td><td>${m.tipo}</td><td>${esc(m.c.conf?"":m.nota)}</td></tr>`).join("")}</tbody></table>`:""}
+    ${K.ab.length?`<h2 style="font-size:14px;margin:14px 0 6px">Compromisos abiertos</h2><table><thead><tr><th style="width:60px">Sesión</th><th style="width:150px">Quién</th><th>Compromiso</th><th style="width:130px">Responsable</th><th style="width:80px">Fecha</th></tr></thead><tbody>${K.ab.map(c=>`<tr><td>${mcFC(c.ses)}</td><td>${esc(c.conf?"Caso confidencial":mcQuien(c))}</td><td>${esc(c.conf?"":c.comp)}</td><td>${esc((c.resp||[]).join(", "))}</td><td>${c.fcomp?(c.fcomp<hoy?"Vencido · ":"")+mcFC(c.fcomp):""}</td></tr>`).join("")}</tbody></table>`:""}
+    ${K.n?`<p class="leyenda">Temas: ${esc(cnt(K.temas).map(([k,n])=>`${MC_TEMA[k]} ${n}`).join(" · "))}${Object.keys(K.resp).length?`. Seguimiento por área: ${esc(cnt(K.resp).map(([k,n])=>`${k} ${n}`).join(" · "))}`:""}.</p>`:""}
+    <div class="firmas" style="grid-template-columns:repeat(3,1fr)"><div>${esc(cf.rh)||"&nbsp;"}<br>Recursos humanos</div><div>${esc(cf.sind)||"&nbsp;"}<br>Sindicato</div><div>${esc(cf.gerente)||"&nbsp;"}<br>Gerencia de operaciones</div></div></div>`; }
+async function mcExcel(soloBuf){
+  const K=mcCalc(mcFecha), cf=mcCfg(), F=mcFilasRep(K), hoy=hoyISO(), wb=new ExcelJS.Workbook(), FN={name:"Arial",size:10}, FB={name:"Arial",size:10,bold:true};
+  const hoja=(nm,hdr,an)=>{ const ws=wb.addWorksheet(nm); ws.addRow(hdr); ws.getRow(1).font=FB; ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE8E8E8"}}; ws.columns=an.map(w=>({width:w})); ws.views=[{state:"frozen",ySplit:1}]; return ws; };
+  const fila=(ws,v)=>{ const r=ws.addRow(v); r.font=FN; r.alignment={vertical:"top",wrapText:true}; };
+  const a=hoja("Casos de la sesión",["#","Hora","Quién","Área","Tema","Planteamiento","Resultado","Respuesta o seguimiento"],[5,8,34,22,40,50,24,50]);
+  F.forEach(f=>fila(a,[f.i,f.hora,f.quien,f.area,f.temas,f.desc,f.res,f.seg]));
+  const b=hoja("Compromisos abiertos",["Sesión","Quién","Área","Tema","Compromiso","Responsable","Fecha compromiso","Estado","Último avance"],[12,34,22,36,48,30,14,12,48]);
+  K.ab.forEach(c=>{ const u=(c.avances||[]).slice(-1)[0]; fila(b,[mcDMY(c.ses),c.conf?"Caso confidencial":mcQuien(c),c.conf?"":areaTtl(c.area),c.conf?"":mcTemasTxt(c),c.conf?"":c.comp,(c.resp||[]).join(", "),mcDMY(c.fcomp),c.fcomp&&c.fcomp<hoy?"Vencido":"En tiempo",u&&!c.conf?`${mcDMY(u.fecha)}: ${u.nota}`:""]); });
+  const r=wb.addWorksheet("Resumen"); r.columns=[{width:40},{width:60}];
+  [["Sesión",mcFTxt(mcFecha)],["Recursos humanos",cf.rh],["Sindicato",cf.sind],["Gerencia de operaciones",cf.gerente],["Duración",mcRelojTxt(K.x).t],["Atendidos",K.n],["Resueltos en la sesión",K.mom],["No procede (se explicó)",K.no],["Con seguimiento",K.seg],["Pendientes de sesiones anteriores",K.prev],["Vencidos",K.venc],
+   ...Object.entries(K.temas).sort((x,y)=>y[1]-x[1]).map(([k,n])=>["Tema: "+MC_TEMA[k],n]),...Object.entries(K.resp).sort((x,y)=>y[1]-x[1]).map(([k,n])=>["Seguimiento: "+k,n])]
+   .forEach(([k,v])=>{ const x=r.addRow([k,v]); x.font=FN; x.getCell(1).font=FB; x.getCell(2).alignment={horizontal:"left"}; });
+  const buf=await wb.xlsx.writeBuffer(); if(soloBuf) return buf;
+  await (downloads||browserDownloads).save({filename:`Miercoles ciudadano ${mcFecha}.xlsx`,data:new Blob([buf])}); toast("Excel descargado");
+}
+async function mcCorreo(){
+  const K=mcCalc(mcFecha), cf=mcCfg(), buf=await mcExcel(true), nombre=`Miercoles ciudadano ${mcFecha}.xlsx`;
+  const asunto=`Miércoles ciudadano · ${mcFD(mcFecha)} · Reporte`;
+  const top=Object.entries(K.temas).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>`${MC_TEMA[k].toLowerCase()} (${n})`).join(", ");
+  const L=["Buenas tardes:","",`Les comparto el reporte de la sesión del miércoles ciudadano del ${mcFD(mcFecha)}.`,"",
+    `• Personas atendidas: ${K.n}`,`• Resueltos en la sesión: ${K.mom}`+(K.no?` (más ${K.no} que no ${K.no===1?"procede":"proceden"}, con explicación)`:""),`• Con seguimiento: ${K.seg}`,`• Pendientes de sesiones anteriores: ${K.prev}`+(K.venc?` (${K.venc} vencidos)`:"")];
+  if(top) L.push(`• Temas más frecuentes: ${top}`);
+  L.push("","En el archivo adjunto van los casos de la sesión y todos los compromisos abiertos con su responsable y fecha. Los casos confidenciales van sin nombre ni detalle.","","Quedo atento a cualquier duda.","","Saludos,",...String(cf.firma||"").split(/\r?\n/));
+  const texto=L.join("\r\n"), html=`<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${esc(texto).split("\r\n").map(l=>`<div>${l||"&nbsp;"}</div>`).join("")}</div>`;
+  const B="==mc"+Date.now().toString(36), A="==mca"+Date.now().toString(36);
+  const eml=[`To: ${cf.para}`,...(cf.cc?[`Cc: ${cf.cc}`]:[]),`Subject: ${hdrU(asunto)}`,"X-Unsent: 1","MIME-Version: 1.0",`Content-Type: multipart/mixed; boundary="${B}"`,"",
+    `--${B}`,`Content-Type: multipart/alternative; boundary="${A}"`,"",`--${A}`,"Content-Type: text/plain; charset=utf-8","Content-Transfer-Encoding: base64","",b64u(texto).replace(/.{1,76}/g,"$&\r\n"),
+    `--${A}`,"Content-Type: text/html; charset=utf-8","Content-Transfer-Encoding: base64","",b64u(html).replace(/.{1,76}/g,"$&\r\n"),`--${A}--`,"",
+    `--${B}`,`Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${nombre}"`,`Content-Disposition: attachment; filename="${nombre}"`,"Content-Transfer-Encoding: base64","",b64b(buf),`--${B}--`,""].join("\r\n");
+  await browserDownloads.save({filename:`Correo miercoles ciudadano ${mcFecha}.eml`,data:new Blob([eml],{type:"message/rfc822"})});
+  toast(cf.para?"Correo listo: ábrelo (doble clic) y en Outlook pulsa Enviar":"Correo listo, pero falta el correo: escríbelo en Asistentes y correo");
+}
+/* ----- eventos ----- */
+const mcOn=()=>view==="mc"&&esDueno();
+$("#board").addEventListener("click",e=>{
+  if(!mcOn()) return; const b=e.target.closest("[data-mc]"); if(!b) return; const a=b.dataset.mc;
+  if(a==="prev"||a==="next"){ mcFecha=isoMinus(mcFecha,a==="prev"?7:-7); mcEdit=null; mcSegEd=null; return renderMC(); }
+  if(a==="inicio"||a==="reanudar"){ const x=mcLoad(mcFecha); if(a==="inicio") x.inicio=new Date().toISOString(); x.fin=null; mcSave(mcFecha,x); return renderMC("#mcNom"); }
+  if(a==="fin"){ const x=mcLoad(mcFecha); x.fin=new Date().toISOString(); mcSave(mcFecha,x); return renderMC(); }
+  if(a==="save") return mcGuardar();
+  if(a==="limpiar"){ mcEdit=null; return renderMC("#mcNom"); }
+  if(a==="edit"){ mcEdit=b.dataset.id; renderMC(); $("#mcForm")?.scrollIntoView({block:"start"}); return; }
+  if(a==="del") return bnConfirmar(b,"Confirmar: borrar",()=>{ const x=mcLoad(mcFecha); x.casos=x.casos.filter(c=>c.id!==b.dataset.id); mcSave(mcFecha,x); if(mcEdit===b.dataset.id) mcEdit=null; toast("Caso borrado"); renderMC(); });
+  if(a==="avance"||a==="cerrar"){ mcSegEd={id:b.dataset.id,ses:b.dataset.ses,tipo:a}; renderMC("#mcSegNota"); return; }
+  if(a==="segno"){ mcSegEd=null; return renderMC(); }
+  if(a==="segok"){ const nota=$("#mcSegNota").value.trim(); if(!nota){ const er=$("#mcSegErr"); er.textContent=mcSegEd.tipo==="cerrar"?"Escribe la respuesta final que se le dio.":"Escribe el avance."; er.hidden=false; return; }
+    const {x,c}=mcCaso(b.dataset.ses,b.dataset.id); if(!c) return; const reg={fecha:hoyISO(),ses:mcFecha,nota};
+    if(mcSegEd.tipo==="cerrar") c.cierre=reg; else (c.avances ||= []).push(reg);
+    mcSave(b.dataset.ses,x); toast(mcSegEd.tipo==="cerrar"?"Caso cerrado":"Avance guardado"); mcSegEd=null; return renderMC(); }
+  if(a==="cfgsave"){ store.set("pp.own.mcCfg",{rh:$("#mcCfgRh").value.trim(),sind:$("#mcCfgSind").value.trim(),gerente:$("#mcCfgGer").value.trim(),para:$("#mcCfgPara").value.trim(),cc:$("#mcCfgCc").value.trim(),dur:Math.max(15,Math.min(240,+$("#mcCfgDur").value||90)),firma:$("#mcCfgFirma").value}); toast("Asistentes y correo guardados"); return renderMC(); }
+  if(a==="imp") return bnImprimir(mcHtmlRep(),"bp-rh");
+  if(a==="xls"){ b.disabled=true; mcExcel().catch(err=>{ console.error("mc",err); toast(err&&err.code==="declined"?"Descarga cancelada":"No se pudo generar el archivo"); }).finally(()=>{ b.disabled=false; }); return; }
+  if(a==="eml"){ b.disabled=true; mcCorreo().catch(err=>{ console.error("mc",err); toast("No se pudo preparar el correo"); }).finally(()=>{ b.disabled=false; }); return; }
+});
+$("#board").addEventListener("input",e=>{ if(!mcOn()||e.target.id!=="mcNom") return; const p=byNom[pad4(e.target.value.replace(/\D/g,"")||"0")];
+  $("#mcPer").innerHTML=p?mcPerTxt(p):(e.target.value.length>=3?`<span class="hint">No está entre las personas activas.</span>`:`<span class="hint">Escribe la nómina para ver nombre, área y puesto.</span>`); });
+$("#board").addEventListener("change",e=>{ if(!mcOn()) return; const t=e.target;
+  if(t.id==="mcCol"){ $("#mcAreaW").hidden=!t.checked; $("#mcNom").disabled=t.checked; }
+  if(t.name==="mcRes"){ $("#mcSegW").hidden=t.value!=="S"; $("#mcRespW").hidden=t.value==="S"; }
+  if(t.name==="mcT"&&MC_CONF.has(t.value)&&t.checked) $("#mcConf").checked=true; });
+document.addEventListener("keydown",e=>{ if(mcOn()&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&e.target.closest&&e.target.closest("#mcForm")){ e.preventDefault(); mcGuardar(); } });
 if(!esDueno()) $("#tabComite")?.remove();
+if(!esDueno()) $("#tabMC")?.remove();
 
 /* ---------- bitácora de incidentes (paros de producción) ---------- */
 // Una clave por incidente (pp.bit.<id>): dos coordinadores capturan a la vez y un índice compartido se pisaría.
