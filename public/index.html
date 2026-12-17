@@ -389,6 +389,10 @@ body.v-mc .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px}
 .bn-dec{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:12px;border:1px solid var(--ok);color:var(--ok)}
 .bn-dec.no{border-color:var(--err);color:var(--err)}
 .bn-tr{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.bn-colw{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bn-col{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid}
+.bn-col.am{background:#fff3b0;border-color:#b89500;color:#4d3e00}
+.bn-col.vd{background:#d9efd1;border-color:#4f8a3c;color:#1f4716}
 .bn-ap{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:14px}
 .bn-ap input{width:20px;height:20px;flex:0 0 auto}
 .bn-ap-n{width:100%;min-height:44px;font-size:14px}
@@ -991,10 +995,10 @@ const BASE_ROSTER = [];
 const BASE_VAC = [];
 const BASE_ASIS = {};
 const APP_VERSION = "3.9";
-const APP_FECHA = "2026-12-15";
+const APP_FECHA = "2026-12-17";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
-  ["3.9","2026-12-15","Ícono de bisonte en la pestaña del navegador (antes salía el ícono genérico de Netlify)."],
+  ["3.9","2026-12-17","Comité de bono: la semana se numera como RH y Nóminas (la semana del pago, con las fechas de los hechos). Colores de RH: amarillo (lista de Plantilla, indefinido) y verde (pierde el bono y el tiempo extra de la semana siguiente al pago; bloquea el TE en el plan). Ícono de bisonte en la pestaña del navegador."],
   ["3.8","2026-12-09","Nueva sección Miércoles ciudadano (solo el dueño): audiencia semanal de 90 minutos con Recursos humanos y el sindicato. Primero se revisan los compromisos pendientes; después cada caso se captura con la nómina (o como planteamiento colectivo por área), temas en casillas, lo que plantea y el resultado: resuelto en la sesión, no procede o requiere seguimiento con responsable, compromiso y fecha. Reloj de la sesión, casos confidenciales (acoso o violencia laboral se marcan solos), avances y cierre de compromisos de sesiones anteriores, reporte para imprimir con firmas, Excel y correo listo para Outlook."],
   ["3.7","2026-12-08","Comité de bono ajustado a las reglas de DG y sindicato: la votación es solo sobre vetos. Un veto se aplica con mayoría a favor y al menos 3 votos; con empate o menos de 3 votos no procede. Las faltas y retardos ya no se votan: solo se justifican. El editor muestra el motivo, quién propuso y la evidencia del veto; Quitar veto borra también su votación. Excel (hoja Votaciones de vetos), PDF y correo con la misma regla."],
   ["3.6","2026-12-08","Comité de bono. Votación por persona cuando hay desacuerdo: cada integrante vota procede, no procede, se abstiene o no asistió, con el motivo del desacuerdo; el moderador no vota. Decide la mayoría con al menos 3 votos; con empate o menos de 3 votos queda lo que dicen las reglas, y la restricción de gerencia no se vota. Cada voto queda registrado en la semana, en la foto del cierre, en el Excel (hoja Votaciones) y en el PDF para RH. Integrantes, moderador y correo de RH se editan en la sección Integrantes y correo a RH. Nuevo botón Preparar correo para RH: descarga un correo con el resumen y el Excel adjunto que Outlook abre como borrador listo para enviar. La restricción de gerencia cuenta desde la semana en que se agregó la persona."],
@@ -1110,8 +1114,11 @@ let lblMode = store.get("pp.lbl","nombre");
 let vacs = store.get("pp.vac",null);
 let posB = store.get("pp.posBaja",{});
 let restr = store.get("pp.dir.restr",{}) || {};   // {nómina:{desde}}: sin tiempo extra ni bono por decisión de gerencia
-const sinTE = n=>!!restr[pad4(n)];
-const avisoRestr = n=>`${n} no es elegible para tiempo extra (restricción de gerencia). Se puede marcar en tiempo normal o permuta.`;
+let verde = store.get("pp.dir.verde",{}) || {};   // lista verde de RH: {lunes de la semana sin TE:{nómina:{h:lunes de los hechos, en}}}
+const lunISO = d=>{ const x=new Date(d+"T12:00"); x.setDate(x.getDate()-((x.getDay()+6)%7)); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
+const verdeEn = (n,d)=>{ const w=verde[lunISO(d||fecha)]; return !!(w&&w[pad4(n)]); };
+const sinTE = n=>!!restr[pad4(n)] || verdeEn(n);   // amarillo (indefinido) o verde (solo la semana marcada)
+const avisoRestr = n=>`${n} no es elegible para tiempo extra (${restr[pad4(n)]?"lista amarilla: restricción de gerencia":"lista verde: perdió el bono por decisión del comité"}). Se puede marcar en tiempo normal o permuta.`;
 let ipp = [];
 let asisDay = {};
 let relojDay = {}, relojMeta = null;   // checadas del reloj del día elegido y datos de la última carga
@@ -1437,7 +1444,7 @@ function renderBoard(){
         const hit = q && coincide(p,q);
         const dim = q && !hit;
         const hb = asis ? (ac?`<span class="h">${ac}</span>`:"") : noc ? `<span class="h hn">Noche</span>` : (!dayCfg().unico&&a&&a.m!=="OFF"&&a.h!==defH? `<span class="h" title="Sale a las ${esc(horPlan(a.h)?.label.slice(-5)||"")}">${esc(horPlan(a.h)?.label.slice(0,5)||"?")}</span>`:"");
-        const nv = newSet.has(p.nom)? `<span class="nv">NUEVO</span>` : (!asis&&sinTE(p.nom)? `<span class="nv rx" title="Sin tiempo extra ni bono: restricción de gerencia">SIN TE</span>`:"");
+        const nv = newSet.has(p.nom)? `<span class="nv">NUEVO</span>` : (!asis&&sinTE(p.nom)? `<span class="nv rx" title="${restr[pad4(p.nom)]?"Lista amarilla: sin tiempo extra ni bono (restricción de gerencia)":"Lista verde: sin tiempo extra esta semana por decisión del comité"}">SIN TE</span>`:"");
         let rjT="", nr="";
         if(rjOn){ const r=relojAjusta(p.nom);
           if(r) rjT = r[3] ? ` · sin checada de entrada, salió ${r[1]}` : r[1] ? ` · entró ${r[0]}, salió ${r[1]}` : ` · entró ${r[0]}, sin checada de salida`;
@@ -1589,7 +1596,7 @@ const AREAS_ORD = ()=>{ const ks=new Set([...people.map(p=>p.area),...(vacs||[])
 const areaTtl = k=> AREA_MAP[k]?.folio==="PT"?"Almacén PT":titleCase(k);
 function restrCard(){
   const l=Object.entries(restr).sort((a,b)=>a[0].localeCompare(b[0]));
-  return `<div class="card"><h4>Sin tiempo extra ni bono · ${l.length}</h4>
+  return `<div class="card"><h4>Lista amarilla · sin tiempo extra ni bono · ${l.length}</h4>
     ${l.length?`<div class="tblwrap"><table class="tbl"><tr><th>Nómina</th><th>Nombre</th><th>Área</th><th>Puesto</th><th>Desde</th>${PUEDE_DIR?"<th></th>":""}</tr>${l.map(([n,x])=>{const p=byNom[n];return `<tr><td>${n}</td><td>${esc(p?p.nombre:"(ya no está activa: baja o IPP)")}</td><td>${esc(p?areaTtl(p.area):"")}</td><td>${esc(p?.puesto||"")}</td><td>${esc(x.desde?fCorta(x.desde):"")}</td>${PUEDE_DIR?`<td><button class="btn small" data-act="delrx" data-nom="${n}">Quitar de la lista</button></td>`:""}</tr>`}).join("")}</table></div>`:`<p class="hint">Nadie en la lista.</p>`}
     ${PUEDE_DIR?`<div class="addrow"><label>Nóminas<input id="rxNoms" inputmode="numeric" size="28" placeholder="1375, 3073, 5455"></label><button class="btn" data-act="addrx">Agregar a la lista</button></div>`:""}
     <p class="note" id="rxMsg">No se pueden marcar en tiempo extra (sí en tiempo normal o permuta) y en el comité salen como "No recibe" por restricción de gerencia. ${PUEDE_DIR?"Puedes pegar varias nóminas a la vez.":"Solo el dueño puede cambiar esta lista."}</p></div>`;
@@ -3061,10 +3068,13 @@ const bnDias=l=>Array.from({length:7},(_,i)=>isoMinus(l,-i));
 const bnFD=d=>`${DS3[dowDe(d)]} ${+d.slice(8,10)}`;
 const bnSemUltima=()=>isoMinus(lunDe(hoyISO()),7);   // última semana terminada: la anterior a la que está en curso
 function bnSemNum(l){ const t=isoMinus(l,-3), y=+t.slice(0,4); return Math.floor((Date.UTC(y,+t.slice(5,7)-1,+t.slice(8,10))-Date.UTC(y,0,1))/864e5/7)+1; }
-function bnSemTxt(l){ const d=isoMinus(l,-6), n=bnSemNum(l);
+// Numeración de RH y Nóminas: la semana lleva el número de la semana en que se paga (la de la sesión del lunes),
+// que es la siguiente a la de los hechos. Ejemplo: hechos del 30 nov al 5 dic (sem 49) = semana 50 de nómina.
+const bnSemNom=l=>bnSemNum(isoMinus(l,-7));
+function bnSemTxt(l){ const d=isoMinus(l,-6), n=bnSemNom(l);
   const rango = l.slice(0,7)===d.slice(0,7)? `${+l.slice(8,10)} al ${+d.slice(8,10)} ${MES3[+d.slice(5,7)-1]} ${d.slice(0,4)}`
     : l.slice(0,4)===d.slice(0,4)? `${fCorta(l)} al ${fCorta(d)} ${d.slice(0,4)}` : `${fCorta(l)} ${l.slice(0,4)} al ${fCorta(d)} ${d.slice(0,4)}`;
-  return {n,rango,txt:`Semana ${n} · ${rango}`,corto:`Semana ${n} ${isoMinus(l,-3).slice(0,4)}`}; }
+  return {n,hechos:bnSemNum(l),rango,txt:`Semana ${n} de nómina · hechos del ${rango}`,corto:`Semana ${n} ${isoMinus(l,-10).slice(0,4)}`}; }
 // trimestre natural de la semana: el del domingo con que cierra
 const bnTrimKey=l=>{ const d=isoMinus(l,-6); return d.slice(0,4)+"-T"+(Math.floor((+d.slice(5,7)-1)/3)+1); };
 const bnTrimTxt=l=>{ const d=isoMinus(l,-6), q=Math.floor((+d.slice(5,7)-1)/3); return `T${q+1} ${d.slice(0,4)} (${MES3[q*3]}–${MES3[q*3+2]})`; };
@@ -3146,7 +3156,7 @@ function bnCalc(lun){
   // trimestre: semanas cerradas del mismo trimestre natural
   const tk=bnTrimKey(lun), cer=bnCerradas().filter(x=>bnTrimKey(x.l)===tk&&x.l!==lun);
   const previas=new Map();   // nómina → primera semana anterior en que no recibió
-  cer.filter(x=>x.l<lun).forEach(x=>x.w.cerrada.rows.forEach(r=>{ if(!r.rec&&!previas.has(r.nom)) previas.set(r.nom,bnSemNum(x.l)); }));
+  cer.filter(x=>x.l<lun).forEach(x=>x.w.cerrada.rows.forEach(r=>{ if(!r.rec&&!previas.has(r.nom)) previas.set(r.nom,bnSemNom(x.l)); }));
   rows.forEach(r=>{ r.tri=r.rec?null:(previas.has(r.nom)?{ya:true,sem:previas.get(r.nom)}:{ya:false}); });
   // acumulado hasta esta semana (inclusive)
   const perdidos=new Set(), antes=cer.filter(x=>x.l<lun); let semanales=0;
@@ -3170,6 +3180,8 @@ function bnDetalle(r){
   const t=r.ret.filter(x=>!x.j); if(r.nR>=2) p.push("Retardos: "+t.map(x=>`${bnFD(x.d)} ${x.ent} (${x.min} min)`).join(", "));
   if(r.veto){ p.push("Veto: "+bnVetoTxt(r.veto).join("; ")); if(r.veto.por) p.push("Propuesto por: "+r.veto.por); if(r.veto.evid) p.push("Evidencia: "+r.veto.evid); }
   if(r.voto) p.push(bnVotoTxt(r));
+  if(bnRestrSem(r)) p.push("Lista amarilla: sin bono ni tiempo extra hasta nuevo aviso");
+  if(r.dom){ const lte=isoMinus(r.dom,-8); if((verde[lte]||{})[pad4(r.nom)]) p.push(`Lista verde: sin tiempo extra del ${fCorta(lte)} al ${fCorta(isoMinus(lte,-5))}`); }
   return p.join(" · ");
 }
 /* ----- pantalla ----- */
@@ -3197,9 +3209,17 @@ function bnFila(r,cerr){
     +bnCelda("Nómina",`<span class="bn-nom">${r.nom}</span>${r.baja?` <span class="bn-tag">Baja</span>`:""}`)
     +bnCelda("Nombre",`<span class="bn-nm">${esc(r.nombre)}</span><div class="bn-mt">${esc(r.puesto||"Sin puesto registrado")}${ipv?` · ${ipv}`:""}</div>`)
     +bnCelda("Faltas injustificadas",fal)+bnCelda("Retardos",ret)
-    +bnCelda("Veto y votación",vt+vbtn)+bnCelda("Bono",dec)+bnCelda("Apoyo",ap);
+    +bnCelda("Veto y votación",vt+vbtn)+bnCelda("Bono",dec+bnColor(r))+bnCelda("Apoyo",ap);
   if(ed&&ed.nom===r.nom&&!cerr) h+=ed.tipo==="veto"?bnEdVeto(r):ed.tipo==="voto"?bnEdVoto(r):bnEdJust(r,ed.key);
   return h+`</div>`;
+}
+// Colores de RH: amarillo = lista de Plantilla (sin bono ni TE, indefinido); verde = pierde el bono de esta semana
+// y el tiempo extra de la semana después del pago (lunes de los hechos + 14 días).
+function bnColor(r){
+  const lte=isoMinus(bnLun,-14), rg=`${fCorta(lte)} al ${fCorta(isoMinus(lte,-5))}`;
+  if(bnRestrSem(r)) return `<div class="bn-colw"><span class="bn-col am" title="Pierde bono y tiempo extra hasta que se quite de la lista amarilla (Plantilla)">Amarillo · indefinido</span></div>`;
+  if((verde[lte]||{})[pad4(r.nom)]) return `<div class="bn-colw"><span class="bn-col vd" title="No se puede programar en tiempo extra esa semana">Verde · sin TE ${rg}</span>${PUEDE_DIR?` <button class="btn bn-b" data-bn="vdquit" data-nom="${r.nom}" aria-label="Quitar de la lista verde a ${r.nom}">Quitar verde</button>`:""}</div>`;
+  return !r.rec&&PUEDE_DIR?`<div class="bn-colw"><button class="btn bn-b" data-bn="vdset" data-nom="${r.nom}" aria-label="Marcar en lista verde a ${r.nom}: sin tiempo extra del ${rg}">Marcar verde</button></div>`:"";
 }
 function bnEdJust(r,key){ const [t,,d]=key.split("|");
   return `<div class="bn-ed" role="group" aria-label="Justificar ${t==="F"?"falta":"retardo"} de ${r.nom}">
@@ -3276,7 +3296,7 @@ function renderComite(foco){
           <label>Con copia (separa con coma)<input type="text" id="bnCfgCc" value="${esc(bnCfg().cc)}"></label></div>
         <label style="flex:1 1 220px">Firma del correo<textarea id="bnCfgFirma">${esc(bnCfg().firma)}</textarea></label></div>
       <div class="bn-edact"><button class="btn bn-b" data-bn="cfgsave">Guardar integrantes y correo</button></div></details></section>
-    <section class="panel noprint"><h3>Personas de la semana</h3>${rel}
+    <section class="panel noprint"><h3>Personas de la semana</h3><p class="ps">Colores de RH: <span class="bn-col am">Amarillo</span> pierde el bono y el tiempo extra de forma indefinida (lista amarilla de Plantilla) · <span class="bn-col vd">Verde</span> pierde el bono de esta semana y el tiempo extra de la semana siguiente al pago (${fCorta(isoMinus(bnLun,-14))} al ${fCorta(isoMinus(bnLun,-19))}).</p>${rel}
       <div class="bn-flt"><label>Línea<select id="bnLinea"><option value="">Todas las líneas</option>${lineas.map(l=>`<option${bnFlt.linea===l?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
         <label>Buscar nómina o nombre<input type="search" id="bnQ" value="${esc(bnFlt.q)}"></label>
         <label class="bn-chk"><input type="checkbox" id="bnInc"${bnFlt.inc?" checked":""}>Solo con incidencias o vetos</label></div></section>
@@ -3287,6 +3307,8 @@ function renderComite(foco){
       <li>Un veto puede someterse a votación: se aplica con mayoría a favor y al menos 3 votos; con empate o menos de 3 votos no procede. El moderador no vota. Las faltas y los retardos no se votan: solo dejan de contar si se justifican.</li>
       <li>Faltas: marcas F de la pestaña Asistencia. Retardos: entradas del reloj después de la tolerancia, con la misma regla de la tarjeta de contraste con el reloj. Lo justificado deja de contar.</li>
       <li>Los bonos perdidos van a una bolsa que se reparte al final del trimestre, si se cumple la meta de planta, entre quienes no perdieron su bono o apoyaron extraordinariamente. La app solo cuenta bonos, no dinero.</li>
+      <li>La semana se numera como RH y Nóminas: con el número de la semana en que se paga (la de la sesión del lunes). Las fechas que siguen son las de los hechos que se evaluaron.</li>
+      <li>Colores de RH. Amarillo: sin bono ni tiempo extra hasta que se quite de la lista amarilla (Plantilla). Verde: pierde el bono de la semana y no se le programa tiempo extra la semana siguiente al pago.</li>
       <li>El trimestre es el natural del domingo con que cierra la semana. La foto al cerrar no cambia aunque se corrija la asistencia después.</li></ul></footer></div>`;
   window.scrollTo(0,sy);
   if(foco){ const el=typeof foco==="string"?$(foco):foco; if(el) el.focus(); }
@@ -3435,6 +3457,12 @@ $("#board").addEventListener("click",e=>{
     if(!m.length&&!otra){ er.textContent="Elige al menos un motivo o escribe otro motivo."; er.hidden=false; return; }
     const w=bnLoad(bnLun); w.veto[b.dataset.nom]={m,otra,por:$("#bnPor").value,evid:$("#bnEvid").value.trim()}; bnSave(bnLun,w); bnEd=null;
     return renderComite(`[data-bn="vopen"][data-nom="${b.dataset.nom}"]`); }
+  if(a==="vdset"){ const nm=b.dataset.nom, lte=isoMinus(bnLun,-14);
+    return bnConfirmar(b,`Confirmar: verde, sin TE del ${fCorta(lte)} al ${fCorta(isoMinus(lte,-5))}`,()=>{ (verde[lte] ||= {})[pad4(nm)]={h:bnLun,en:new Date().toISOString()};
+      store.set("pp.dir.verde",verde); renderComite(`[data-bn="vdquit"][data-nom="${nm}"]`); toast(`${nm} en lista verde: sin tiempo extra del ${fCorta(lte)} al ${fCorta(isoMinus(lte,-5))}`); }); }
+  if(a==="vdquit"){ const nm=b.dataset.nom, lte=isoMinus(bnLun,-14);
+    return bnConfirmar(b,"Confirmar: quitar verde",()=>{ if(verde[lte]){ delete verde[lte][pad4(nm)]; if(!Object.keys(verde[lte]).length) delete verde[lte]; }
+      store.set("pp.dir.verde",verde); renderComite(`[data-bn="vdset"][data-nom="${nm}"]`); toast(`${nm} quitado de la lista verde`); }); }
   if(a==="vquit"){ const w=bnLoad(bnLun); delete w.veto[b.dataset.nom]; delete w.voto[b.dataset.nom]; bnSave(bnLun,w); bnEd=null; return renderComite(`[data-bn="vopen"][data-nom="${b.dataset.nom}"]`); }
   if(a==="cerrar-ed") return bnCerrarEd();
 });
@@ -4585,7 +4613,7 @@ function aplicarEstado(st){
   Object.entries(SYNC.pending).forEach(([k,v])=>{ try{localStorage.setItem(k,v)}catch(e){} });   // cambios locales que aún no se suben
   SYNC.v=st.v; SYNC.at=st.at;
   cfg=Object.assign(structuredClone(DEFAULT_CFG),store.get("pp.cfg",{}));
-  roster=store.get("pp.roster",null)||BASE_ROSTER; vacs=store.get("pp.vac",null); posB=store.get("pp.posBaja",{}); restr=store.get("pp.dir.restr",{})||{};
+  roster=store.get("pp.roster",null)||BASE_ROSTER; vacs=store.get("pp.vac",null); posB=store.get("pp.posBaja",{}); restr=store.get("pp.dir.restr",{})||{}; verde=store.get("pp.dir.verde",{})||{};
   buildPeople(); aplicarMovs(fecha); loadPlan(); render();
 }
 async function syncPoll(){
