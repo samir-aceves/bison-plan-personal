@@ -331,6 +331,18 @@ body.v-mc .layout{grid-template-columns:minmax(0,1fr);padding:24px 20px 48px}
 .mc-acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .mc-reloj{font-family:var(--cond);font-size:20px;font-variant-numeric:tabular-nums}
 .mc-reloj.tarde{color:var(--err)}
+.mc-flot{position:fixed;right:16px;top:12px;z-index:15;width:220px;padding:10px 14px 12px;background:var(--panel);color:var(--ink);border:1px solid var(--tilebd);border-left:4px solid var(--ok);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.10)}
+.mc-flot[hidden]{display:none}
+.mc-flot .mf-l{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.mc-flot .mf-t{font-family:var(--cond);font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums;font-weight:600}
+.mc-flot .mf-s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mc-flot .mf-bar{height:6px;background:var(--soft);border-radius:3px;margin:6px 0;overflow:hidden}
+.mc-flot .mf-bar i{display:block;height:100%;background:var(--ok)}
+.mc-flot .btn{margin-top:8px;width:100%}
+.mc-flot.aviso{border-left-color:var(--warn)} .mc-flot.aviso .mf-bar i{background:var(--warn)} .mc-flot.aviso .mf-t{color:var(--warn)}
+.mc-flot.tarde{border-left-color:var(--err)} .mc-flot.tarde .mf-bar i{background:var(--err)} .mc-flot.tarde .mf-t{color:var(--err)}
+@media (max-width:760px){.mc-flot{right:8px;width:170px;padding:8px 10px}.mc-flot .mf-t{font-size:30px}}
+@media print{.mc-flot{display:none!important}}
 .mc-tbl{width:100%;border-collapse:collapse;font-size:14px}
 .mc-tbl th,.mc-tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--soft);vertical-align:top}
 .mc-tbl th{font-size:13px;color:var(--muted);font-weight:600}
@@ -1011,7 +1023,7 @@ const APP_VERSION = "3.10";
 const APP_FECHA = "2026-12-18";
 const HERR_DESDE = "2026-10-14"; // Herramentales entra solo en planes desde esta fecha
 const CAMBIOS = [
-  ["3.10","2026-12-18","Miércoles ciudadano: hoja de conformidad por caso (una página) para que la persona firme que está de acuerdo con la respuesta o enterada del compromiso, con firmas de Recursos humanos, el sindicato y la gerencia; registro de quién ya firmó (Firmó, Pendiente o No está de acuerdo) en la lista, el reporte, el Excel y el correo. Asistentes de cada sesión: se captura quién estuvo ese día por Recursos humanos, el sindicato y la gerencia, y sale en el reporte y las firmas."],
+  ["3.10","2026-12-18","Miércoles ciudadano: reloj de la sesión que aparece al iniciarla y se queda visible al bajar por la página (tiempo transcurrido, lo que queda de los minutos de la sesión, casos y minutos por caso; se pone amarillo al 80 % y rojo al pasarse). Hoja de conformidad por caso (una página) para que la persona firme que está de acuerdo con la respuesta o enterada del compromiso, con firmas de Recursos humanos, el sindicato y la gerencia; registro de quién ya firmó (Firmó, Pendiente o No está de acuerdo) en la lista, el reporte, el Excel y el correo. Asistentes de cada sesión: se captura quién estuvo ese día por Recursos humanos, el sindicato y la gerencia, y sale en el reporte y las firmas."],
   ["3.9","2026-12-17","Comité de bono alineado con RH: evalúa el periodo de nómina de jueves a miércoles y muestra el número de la semana de nómina en que se descuenta (transición del 14 al 16-dic). Colores de RH: amarillo (lista de Plantilla, indefinido) y verde (pierde el bono y el tiempo extra de la semana siguiente al pago; bloquea el TE en el plan). Ícono de bisonte en la pestaña del navegador."],
   ["3.8","2026-12-09","Nueva sección Miércoles ciudadano (solo el dueño): audiencia semanal de 90 minutos con Recursos humanos y el sindicato. Primero se revisan los compromisos pendientes; después cada caso se captura con la nómina (o como planteamiento colectivo por área), temas en casillas, lo que plantea y el resultado: resuelto en la sesión, no procede o requiere seguimiento con responsable, compromiso y fecha. Reloj de la sesión, casos confidenciales (acoso o violencia laboral se marcan solos), avances y cierre de compromisos de sesiones anteriores, reporte para imprimir con firmas, Excel y correo listo para Outlook."],
   ["3.7","2026-12-08","Comité de bono ajustado a las reglas de DG y sindicato: la votación es solo sobre vetos. Un veto se aplica con mayoría a favor y al menos 3 votos; con empate o menos de 3 votos no procede. Las faltas y retardos ya no se votan: solo se justifican. El editor muestra el motivo, quién propuso y la evidencia del veto; Quitar veto borra también su votación. Excel (hoja Votaciones de vetos), PDF y correo con la misma regla."],
@@ -3631,8 +3643,29 @@ function renderMC(foco){
       <li>Después: el reporte se manda el mismo día. El siguiente miércoles se informa qué se cumplió.</li>
       <li>No sustituye el procedimiento de quejas de la NOM-035 ni la negociación del contrato colectivo: los casos de acoso o violencia laboral se marcan como confidenciales y se canalizan por ese procedimiento.</li></ul></footer></div>`;
   window.scrollTo(0,sy);
-  clearInterval(mcTick); if(x.inicio&&!x.fin) mcTick=setInterval(()=>{ if(view!=="mc"){ clearInterval(mcTick); return; } const e=$("#mcReloj"); if(e){ const r=mcRelojTxt(mcLoad(mcFecha)); e.textContent=r.t; e.classList.toggle("tarde",r.tarde); } },30000);
+  clearInterval(mcTick); mcFlotUpd();
+  if(x.inicio&&!x.fin) mcTick=setInterval(()=>{ if(view!=="mc"){ clearInterval(mcTick); mcFlotUpd(); return; } const e=$("#mcReloj"); if(e){ const r=mcRelojTxt(mcLoad(mcFecha)); e.textContent=r.t; e.classList.toggle("tarde",r.tarde); } mcFlotUpd(); },1000);
   if(foco){ const el=typeof foco==="string"?$(foco):foco; if(el) el.focus(); }
+}
+/* reloj flotante: solo con la sesión en curso y en esta sección; se queda visible al bajar */
+function mcFlotEl(){ let e=$("#mcFlot"); if(e) return e;
+  e=document.createElement("div"); e.id="mcFlot"; e.className="mc-flot noprint"; e.setAttribute("role","timer"); e.setAttribute("aria-label","Tiempo de la sesión"); e.hidden=true;
+  e.innerHTML=`<div class="mf-l">Sesión en curso</div><div class="mf-t" id="mfT">0:00</div><div class="mf-s" id="mfS"></div><div class="mf-bar"><i id="mfB"></i></div><div class="mf-s" id="mfC"></div><button class="btn small" id="mfFin">Terminar sesión</button>`;
+  document.body.appendChild(e);
+  e.querySelector("#mfFin").addEventListener("click",ev=>bnConfirmar(ev.currentTarget,"Confirmar: terminar",()=>{ const x=mcLoad(mcFecha); x.fin=new Date().toISOString(); mcSave(mcFecha,x); toast("Sesión terminada"); renderMC(); }));
+  addEventListener("scroll",mcFlotPos,{passive:true}); addEventListener("resize",mcFlotPos); return e; }
+function mcFlotPos(){ const e=$("#mcFlot"); if(!e||e.hidden) return; const v=$("#views"); e.style.top=Math.max(12,(v?v.getBoundingClientRect().bottom:0)+12)+"px"; }
+function mcFlotUpd(){
+  const x=mcOn()&&mcFecha?mcLoad(mcFecha):null, on=!!(x&&x.inicio&&!x.fin);
+  if(!on){ const e=$("#mcFlot"); if(e) e.hidden=true; return; }
+  const e=mcFlotEl(), cf=mcCfg(), seg=Math.max(0,Math.floor((Date.now()-new Date(x.inicio))/1000)), dur=cf.dur*60, n=x.casos.length;
+  const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`, pct=seg/dur;
+  e.querySelector("#mfT").textContent=mmss(seg);
+  e.querySelector("#mfS").textContent=seg<=dur?`de ${cf.dur} min · quedan ${mmss(dur-seg)}`:`de ${cf.dur} min · ${mmss(seg-dur)} de más`;
+  e.querySelector("#mfB").style.width=Math.min(100,pct*100)+"%";
+  e.querySelector("#mfC").textContent=`${n} ${n===1?"caso":"casos"}${n?` · ${(seg/60/n).toFixed(1)} min por caso`:""}`;
+  e.classList.toggle("aviso",pct>=.8&&pct<=1); e.classList.toggle("tarde",pct>1);
+  if(e.hidden){ e.hidden=false; } mcFlotPos();
 }
 function mcLeerForm(){
   const col=$("#mcCol").checked, nom=pad4($("#mcNom").value.replace(/\D/g,"")||"0"), p=byNom[nom];
